@@ -3698,8 +3698,8 @@ async function loadAllData() {
     supabaseClient.from('client_merges').select('*'),
     supabaseClient.from('upcoming_products').select('*')
   ]);
-  products = productsRes.data || [];
-  almacenItems = almacenRes.error ? [] : (almacenRes.data || []);
+  products = await unirPrivados('products', productsRes.data || []);
+  almacenItems = await unirPrivados('upcoming_products', almacenRes.error ? [] : (almacenRes.data || []));
   const _badgeAlmacen = document.getElementById('badge-almacen'); if (_badgeAlmacen) _badgeAlmacen.textContent = almacenItems.length;
   categories = (categoriesRes.data || []).map(c => ({ name: c.name, emoji: c.emoji, color: c.color }));
   applyCatAssignments();
@@ -5080,6 +5080,7 @@ async function editUpcoming(id) {
   if (!supabaseClient) return;
   const { data } = await supabaseClient.from('upcoming_products').select('*').eq('id', id).single();
   if (!data) return;
+  await unirPrivados('upcoming_products', [data]);
 
   goToSection('add-product-section');
   switchAddTab('upcoming');
@@ -5129,6 +5130,7 @@ async function promoteUpcomingAdmin(id) {
   if (!supabaseClient) return;
   const { data: up } = await supabaseClient.from('upcoming_products').select('*').eq('id', id).single();
   if (!up) return;
+  await unirPrivados('upcoming_products', [up]);
 
   const nowPromote = new Date().toISOString();
   const productData = {
@@ -5142,7 +5144,7 @@ async function promoteUpcomingAdmin(id) {
     featured: up.featured || false,
     status: 'active',
     categories: up.categories || [],
-    sizes: (up.sizes||[]).map(s => ({ size:s.size, price:s.price, cost:s.cost||0, stock:s.stock||0 })),
+    sizes: (up.sizes||[]).map(s => ({ ...s, cost:s.cost||0, stock:s.stock||0 })),
     is_new: true,
     created_at: nowPromote,
     stock_updated_at: nowPromote
@@ -5518,7 +5520,7 @@ async function loadAlmacenList() {
     .from('upcoming_products')
     .select('*')
     .order('estimated_date', { ascending: true });
-  almacenItems = error ? [] : (data || []);
+  almacenItems = await unirPrivados('upcoming_products', error ? [] : (data || []));
   const badge = document.getElementById('badge-almacen');
   if (badge) badge.textContent = almacenItems.length;
   // Rellenar filtro de categorías del almacén
@@ -6648,6 +6650,7 @@ async function _aplicarStockPendiente(o) {
   const { data: frescos, error } = await supabaseClient.from('products')
     .select('id,sizes,status').in('id', pendientes.map(it => it.productId));
   if (error) { showAlert('No se pudo leer el stock. Vuelve a confirmar.', 'error'); return; }
+  await unirPrivados('products', frescos);
   frescos.forEach(f => { const p = products.find(x => String(x.id) === String(f.id)); if (p) Object.assign(p, f); });
   pendientes.forEach(it => {
     const p = products.find(x => String(x.id) === String(it.productId));
@@ -6666,6 +6669,27 @@ function estadoPrecios(texto) {
 }
 
 // Lee el ajuste con la sesión del panel y muestra el error real si falla
+// Une costos y proveedores (tabla privada, solo admin) a los productos leídos
+async function unirPrivados(tabla, filas) {
+  if (!filas?.length) return filas;
+  const consulta = supabaseClient.from('producto_privado').select('*').eq('tabla', tabla);
+  const { data, error } = await (filas.length === 1 ? consulta.eq('id', filas[0].id) : consulta.limit(5000));
+  if (error) return filas;   // antes del paso 3 los datos siguen en la tabla original
+  const porId = new Map(data.map(d => [String(d.id), d]));
+  filas.forEach(f => {
+    const p = porId.get(String(f.id));
+    if (!p) return;
+    f.sizes = (f.sizes || []).map((s, i) => {
+      const extra = p.tallas?.[i]?.size === s.size ? p.tallas[i] : p.tallas?.find(t => t.size === s.size);
+      return { ...extra, ...s };
+    });
+    f.size_origins = p.size_origins || f.size_origins || {};
+    f.sourcing = p.sourcing || f.sourcing || [];
+    f.origen = p.origen ?? f.origen;
+  });
+  return filas;
+}
+
 async function cargarOcultarPrecios() {
   const casilla = document.getElementById('settings-ocultar-precios');
   if (!casilla) return;

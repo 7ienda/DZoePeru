@@ -1345,16 +1345,16 @@ function renderSummary() {
 // ============================================
 // GUARDAR PEDIDO EN SUPABASE
 // ============================================
+// El servidor calcula precio y total, y descuenta el stock en una sola operación
 async function saveOrderToSupabase(orderData) {
-  const { data, error } = await supabaseClient
-    .from('orders')
-    .insert([orderData]);   // sin .select(): un invitado no necesita permiso para leer pedidos
-  
+  const { data, error } = await supabaseClient.rpc('crear_pedido', { p_pedido: orderData });
   if (error) {
     console.error('Error guardando pedido en Supabase:', error);
+    showToast(error.message);
+    revisarConTienda().catch(() => {});
     throw error;
   }
-  
+  Object.assign(orderData, { id: data.id, total: data.total });
   return data;
 }
 
@@ -1521,7 +1521,7 @@ async function confirmOrder() {
     const note = document.getElementById('f-note').value.trim();
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     
-    const orderId = Date.now();
+    let orderId = Date.now();   // carpeta del comprobante; el número final lo da Supabase
     
     const comprobante = await subirComprobante(orderId);
 
@@ -1545,7 +1545,6 @@ async function confirmOrder() {
         color: item.color,
         img: item.img,
         image: item.img,
-        stockPending: true   // el panel descuenta el stock al confirmar el pago
       })),
       total: subtotal,
       status: 'pending',
@@ -1555,6 +1554,7 @@ async function confirmOrder() {
     
     // Guardar en Supabase
     await saveOrderToSupabase(orderData);
+    orderId = orderData.id;
     
     // Respaldar en localStorage
     saveOrderToStorage(orderData);
@@ -1603,7 +1603,7 @@ async function confirmOrder() {
     
   } catch (error) {
     console.error('Error al guardar el pedido:', error);
-    showToast('❌ Error al procesar el pedido. Intenta nuevamente.');
+    showToast('❌ ' + (error.message || 'No se pudo procesar el pedido'));
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirmar pedido';
   }
