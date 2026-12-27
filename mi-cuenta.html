@@ -6665,26 +6665,18 @@ function estadoPrecios(texto) {
   if (el) el.textContent = texto;
 }
 
-// Lee el ajuste igual que un visitante de la tienda
-async function verComprobante(id) {
-  const ruta = (orders.find(o => o.id === id)?.note || '').match(/comprobante:(\d+\/[\w-]+\.(jpg|png|webp|pdf))/)?.[1];
-  if (!ruta) return;
-  const ventana = window.open('', '_blank');
-  const { data, error } = await supabaseClient.storage.from('comprobantes').createSignedUrl(ruta, 120);
-  if (error) { ventana?.close(); showAlert('No se pudo abrir: ' + error.message, 'error'); return; }
-  if (ventana) ventana.location = data.signedUrl;
-}
-
+// Lee el ajuste con la sesión del panel y muestra el error real si falla
 async function cargarOcultarPrecios() {
   const casilla = document.getElementById('settings-ocultar-precios');
   if (!casilla) return;
   try {
-    const r = await fetch(DZ_REST, { headers: { apikey: DZ_KEY, Authorization: 'Bearer ' + DZ_KEY }, cache: 'no-store' });
-    const filas = r.ok ? await r.json() : null;
-    if (!filas?.length) { estadoPrecios('⚠️ El ajuste no existe en Supabase: ejecuta sql/02_ocultar_precios.sql'); return; }
-    casilla.checked = filas[0].valor === true;
-    estadoPrecios(casilla.checked ? 'Estado en la tienda: precios OCULTOS' : 'Estado en la tienda: precios VISIBLES');
-  } catch (e) { estadoPrecios('⚠️ No se pudo comprobar el estado'); }
+    const { data, error } = await supabaseClient.from('tienda_ajustes')
+      .select('valor').eq('clave', 'ocultar_precios').maybeSingle();
+    if (error) { estadoPrecios('⚠️ Supabase respondió: ' + error.message); return; }
+    if (!data) { estadoPrecios('⚠️ Aún no hay ajuste guardado: marca la casilla y guarda'); return; }
+    casilla.checked = data.valor === true;
+    estadoPrecios(casilla.checked ? 'Estado guardado: precios OCULTOS' : 'Estado guardado: precios VISIBLES');
+  } catch (e) { estadoPrecios('⚠️ Error al comprobar: ' + e.message); }
 }
 
 async function guardarOcultarPrecios(casilla) {
