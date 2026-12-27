@@ -532,7 +532,16 @@ async function doLogout() {
   document.getElementById('loginScreen').style.display = 'flex';
 }
 
-function showAdmin(user) {
+async function showAdmin(user) {
+  // Solo cuentas registradas en la tabla admins
+  const { data: admin } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+  if (!admin) {
+    await sb.auth.signOut();
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = 'Esta cuenta no tiene permisos de administrador: ' + user.email;
+    errEl.style.display = 'block';
+    return;
+  }
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminLayout').style.display = 'flex';
   document.getElementById('adminEmail').textContent = user.email;

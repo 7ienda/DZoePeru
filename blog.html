@@ -1293,6 +1293,8 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;back
 .blog-header-strip{display:none;}
 .blog-strip-eyebrow,.blog-strip-title,.blog-strip-subtitle,.blog-header-strip-right,.blog-strip-stat,.blog-strip-divider{display:none;}
 </style>
+<script src="/dzoe-comun.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 </head>
 <body>
 
@@ -2387,6 +2389,11 @@ async function loadDynamicBlogPosts(){
 
     // Post destacado primero
     data.sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
+
+    // Limpia todo antes de pintarlo: el HTML del artículo conserva formato, sin scripts
+    data.forEach((post, i) => {
+      data[i] = Object.assign(dzLimpiar(post), { contenido: window.DOMPurify ? DOMPurify.sanitize(post.contenido || '') : '' });
+    });
 
     data.forEach(post => {
       if(!post.slug) return;

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="config.js"></script>
+<script src="dzoe-comun.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* =============================================
@@ -205,6 +206,10 @@ textarea{resize:vertical;min-height:80px;}
 /* RESPONSIVE */
 @media(max-width:960px){.checkout-layout{grid-template-columns:1fr;}.sticky-summary{position:static;}.steps-bar .step span{display:none;}.methods-grid{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:600px){.form-row{grid-template-columns:1fr;}.qr-wrap{flex-direction:column;text-align:center;}.step{padding:12px 16px;}.checkout-header{padding:0 4%;height:68px;}.checkout-layout{padding:0 14px 60px;margin-top:24px;}.panel-head{padding:20px 20px 0;}.panel-body{padding:0 20px 20px;}}
+.sum-actions{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.sum-actions button{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:15px;}
+.sum-actions span{min-width:20px;text-align:center;font-weight:700;}
+.pay-proof{font-size:13px;color:var(--text-soft);margin-top:12px;}
 </style>
 </head>
 <body>
@@ -240,9 +245,10 @@ textarea{resize:vertical;min-height:80px;}
 <!-- SUCCESS SCREEN -->
 <div class="success-screen" id="success-screen">
   <span class="success-icon">🎉</span>
-  <h2>¡Pedido enviado!</h2>
-  <p>Gracias por tu compra. Te contactaremos por WhatsApp para confirmar tu pedido y coordinar la entrega. 💖</p>
-  <a href="#" id="whatsapp-link" target="_blank"><i class="fab fa-whatsapp"></i> Confirmar por WhatsApp</a>
+  <h2>¡Pedido registrado!</h2>
+  <p>Tu número de pedido es <strong id="order-number"></strong></p>
+  <p>Envíanos la captura de tu pago por WhatsApp. Verificaremos el pago y coordinaremos la entrega. 💖</p>
+  <a href="#" id="whatsapp-link" target="_blank"><i class="fab fa-whatsapp"></i> Enviar captura por WhatsApp</a>
 </div>
 
 <!-- CHECKOUT LAYOUT -->
@@ -330,7 +336,7 @@ textarea{resize:vertical;min-height:80px;}
       </div>
       <div class="panel-body">
         <div class="methods-grid">
-          <div class="method-btn selected" onclick="selectMethod('yape')" id="m-yape">
+          <div class="method-btn" onclick="selectMethod('yape')" id="m-yape">
             <span class="method-icon">💜</span>
             <div class="method-name">Yape</div>
             <div class="method-sub">Pago instantáneo</div>
@@ -343,7 +349,7 @@ textarea{resize:vertical;min-height:80px;}
           <div class="method-btn" onclick="selectMethod('sip')" id="m-sip">
             <span class="method-icon">💚</span>
             <div class="method-name">Sip</div>
-            <div class="method-sub">Pago con QR</div>
+            <div class="method-sub">Billetera digital</div>
           </div>
           <div class="method-btn" onclick="selectMethod('bank')" id="m-bank">
             <span class="method-icon">🏦</span>
@@ -352,61 +358,45 @@ textarea{resize:vertical;min-height:80px;}
           </div>
         </div>
 
+        <div class="field-error" id="err-method" style="display:block"></div>
+
         <!-- YAPE DETAIL -->
-        <div class="pay-detail visible" id="detail-yape">
-          <h4><i class="fas fa-qrcode"></i> Pagar con Yape</h4>
+        <div class="pay-detail" id="detail-yape">
+          <h4><i class="fas fa-mobile-alt"></i> Pagar con Yape</h4>
           <div class="qr-wrap">
-            <div class="qr-img"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=956063145&color=6B21A8" alt="QR Yape"></div>
             <div class="qr-info">
-              <p>Escanea el QR o transfiere al número:</p>
+              <p>Envía el pago a este número:</p>
               <div class="qr-number">956 063 145 <button class="copy-btn" onclick="copyText('956063145')">Copiar</button></div>
               <div class="qr-name">D'Zoe Perú - Aron P.</div>
             </div>
           </div>
-          <div class="upload-area" onclick="document.getElementById('yape-file').click()">
-            <input type="file" id="yape-file" accept="image/*" style="display:none;" onchange="previewUpload(this,'yape-preview')">
-            <span class="upload-icon"><i class="fas fa-camera"></i></span>
-            <div class="upload-text">Toca para subir tu captura de pago</div>
-            <div class="upload-preview" id="yape-preview"><img></div>
-          </div>
+          <p class="pay-proof">Después de confirmar tu pedido, envíanos la captura del pago por WhatsApp.</p>
         </div>
 
         <!-- PLIN DETAIL -->
         <div class="pay-detail" id="detail-plin">
-          <h4><i class="fas fa-qrcode"></i> Pagar con Plin</h4>
+          <h4><i class="fas fa-mobile-alt"></i> Pagar con Plin</h4>
           <div class="qr-wrap">
-            <div class="qr-img"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=956063145&color=1A56DB" alt="QR Plin"></div>
             <div class="qr-info">
-              <p>Escanea el QR o transfiere al número:</p>
+              <p>Envía el pago a este número:</p>
               <div class="qr-number">956 063 145 <button class="copy-btn" onclick="copyText('956063145')">Copiar</button></div>
               <div class="qr-name">D'Zoe Perú - Aron P.</div>
             </div>
           </div>
-          <div class="upload-area" onclick="document.getElementById('plin-file').click()">
-            <input type="file" id="plin-file" accept="image/*" style="display:none;" onchange="previewUpload(this,'plin-preview')">
-            <span class="upload-icon"><i class="fas fa-camera"></i></span>
-            <div class="upload-text">Toca para subir tu captura de pago</div>
-            <div class="upload-preview" id="plin-preview"><img></div>
-          </div>
+          <p class="pay-proof">Después de confirmar tu pedido, envíanos la captura del pago por WhatsApp.</p>
         </div>
 
         <!-- SIP DETAIL -->
         <div class="pay-detail" id="detail-sip">
-          <h4><i class="fas fa-qrcode"></i> Pagar con Sip</h4>
+          <h4><i class="fas fa-mobile-alt"></i> Pagar con Sip</h4>
           <div class="qr-wrap">
-            <div class="qr-img"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SIP-DZOE&color=0284C7" alt="QR Sip"></div>
             <div class="qr-info">
-              <p>Escanea el QR o transfiere al número:</p>
+              <p>Envía el pago a este número:</p>
               <div class="qr-number">956 063 145 <button class="copy-btn" onclick="copyText('956063145')">Copiar</button></div>
               <div class="qr-name">D'Zoe Perú - Aron P.</div>
             </div>
           </div>
-          <div class="upload-area" onclick="document.getElementById('sip-file').click()">
-            <input type="file" id="sip-file" accept="image/*" style="display:none;" onchange="previewUpload(this,'sip-preview')">
-            <span class="upload-icon"><i class="fas fa-camera"></i></span>
-            <div class="upload-text">Toca para subir tu captura de pago</div>
-            <div class="upload-preview" id="sip-preview"><img></div>
-          </div>
+          <p class="pay-proof">Después de confirmar tu pedido, envíanos la captura del pago por WhatsApp.</p>
         </div>
 
         <!-- BANK DETAIL -->
@@ -414,16 +404,11 @@ textarea{resize:vertical;min-height:80px;}
           <h4><i class="fas fa-building"></i> Transferencia Interbank</h4>
           <table class="bank-table">
             <tr><td>Banco</td><td>Interbank <button class="copy-btn" onclick="copyText('Interbank')">Copiar</button></td></tr>
-            <tr><td>Titular</td><td>Aron Pariona Ruiz <button class="copy-btn" onclick="copyText('D\'Zoe Perú')">Copiar</button></td></tr>
+            <tr><td>Titular</td><td>Aron Pariona Ruiz <button class="copy-btn" onclick="copyText('Aron Pariona Ruiz')">Copiar</button></td></tr>
             <tr><td>Cuenta</td><td>500-3160780549 <button class="copy-btn" onclick="copyText('5003160780549')">Copiar</button></td></tr>
             <tr><td>CCI</td><td>003-500-013160780549-69 <button class="copy-btn" onclick="copyText('00350001316078054969')">Copiar</button></td></tr>
           </table>
-          <div class="upload-area" onclick="document.getElementById('bank-file').click()">
-            <input type="file" id="bank-file" accept="image/*" style="display:none;" onchange="previewUpload(this,'bank-preview')">
-            <span class="upload-icon"><i class="fas fa-camera"></i></span>
-            <div class="upload-text">Sube el comprobante de transferencia</div>
-            <div class="upload-preview" id="bank-preview"><img></div>
-          </div>
+          <p class="pay-proof">Después de confirmar tu pedido, envíanos la captura del pago por WhatsApp.</p>
         </div>
 
         <div class="form-row full">
@@ -481,7 +466,7 @@ if (!supabaseUrl || !supabaseKey) {
   showToast('⚠️ Error de configuración. Contacta al administrador.');
 }
 
-const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey, { auth: { storageKey: 'dzoeperu-auth' } });
 console.log('✅ Checkout conectado a Supabase');
 
 // Usuario logueado (si existe) — permite asociar el pedido a su cuenta para "Mis Compras"
@@ -1243,34 +1228,76 @@ const agenciasShalom = [
 // VARIABLES GLOBALES
 // ============================================
 let cart = [];
-let selectedMethod = 'yape';
+let selectedMethod = null;
 
 // ============================================
 // FUNCIONES DE CARGA DE CARRITO
 // ============================================
 function loadCart() {
-  const checkoutCart = localStorage.getItem('checkout_cart');
-  const dzoeCart = localStorage.getItem('dzoe_cart');
-  
-  if (checkoutCart) { 
-    try { cart = JSON.parse(checkoutCart); } catch(e) { cart = []; } 
-  } else if (dzoeCart) { 
-    try { cart = JSON.parse(dzoeCart); } catch(e) { cart = []; } 
-  }
-  
-  if (cart.length > 0) { 
-    cart = cart.map(item => ({ 
-      name: item.name, 
-      price: Number(item.price), 
-      qty: Number(item.qty) || 1, 
-      img: item.img || item.image || 'https://via.placeholder.com/80' 
-    })); 
-    localStorage.setItem('dzoe_cart', JSON.stringify(cart)); 
-    localStorage.setItem('checkout_cart', JSON.stringify(cart)); 
-  }
-  
+  // Fuente única: dzoe_cart (la misma que usan la tienda y la ficha de producto)
+  const raw = localStorage.getItem('dzoe_cart') ?? localStorage.getItem('dzoeCart') ?? localStorage.getItem('checkout_cart');
+  try { cart = JSON.parse(raw || '[]').map(dzNormalizar); } catch (e) { cart = []; }
+  localStorage.removeItem('checkout_cart');
   if (cart.length === 0) showEmptyCart();
-  else renderSummary();
+  else { renderSummary(); revisarConTienda(); }
+}
+
+function guardarCarrito() {
+  const limpio = cart.map(({ problema, ...item }) => item);
+  localStorage.setItem('dzoe_cart', JSON.stringify(limpio));
+  localStorage.setItem('dzoeCart', JSON.stringify(limpio));
+}
+
+// Mantiene igual el carrito guardado en la cuenta del cliente
+async function sincronizarCuenta() {
+  if (!checkoutUser) return;
+  const { error } = await supabaseClient.from('cart_items').delete().eq('user_id', checkoutUser.id);
+  if (error || !cart.length) return;
+  await supabaseClient.from('cart_items').insert(cart.map(i => ({
+    user_id: checkoutUser.id, product_id: i.pid != null ? String(i.pid) : null,
+    name: i.name, size: i.size || null, price: i.price, qty: i.qty, image: i.img || null
+  })));
+}
+
+// Consulta precio y stock reales. Devuelve { cambios, hayProblemas }
+async function revisarConTienda() {
+  const columnas = 'id,name,sizes,offer_price,status,color';
+  const ids = cart.filter(i => i.pid != null).map(i => i.pid);
+  const nombres = cart.filter(i => i.pid == null).map(i => i.name);
+  const productos = [];
+  for (const [campo, valores] of [['id', ids], ['name', nombres]]) {
+    if (!valores.length) continue;
+    const { data, error } = await supabaseClient.from('products').select(columnas).in(campo, valores);
+    if (error) throw error;
+    productos.push(...data);
+  }
+  const resultado = dzRevisarCarrito(cart, productos);
+  cart = resultado.items;
+  guardarCarrito();
+  renderSummary();
+  return resultado;
+}
+
+async function cambiarCantidad(idx, delta) {
+  if (!cart[idx]) return;
+  cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+  await aplicarCambio();
+}
+
+async function quitarItem(idx) {
+  cart.splice(idx, 1);
+  await aplicarCambio();
+}
+
+async function aplicarCambio() {
+  guardarCarrito();
+  if (!cart.length) { showEmptyCart(); await sincronizarCuenta(); return; }
+  renderSummary();
+  try {
+    const r = await revisarConTienda();
+    if (r.cambios) showToast('Ajustamos precio o cantidad según el stock');
+    await sincronizarCuenta();
+  } catch (e) { showToast('No pudimos comprobar el stock'); }
 }
 
 function showEmptyCart() {
@@ -1278,20 +1305,36 @@ function showEmptyCart() {
   if (layout) layout.innerHTML = '<div class="empty-checkout"><span>🛒</span><h2>Tu carrito está vacío</h2><p>Agrega productos antes de continuar con el pago.</p><a href="index.html" class="confirm-btn" style="display:inline-flex;text-decoration:none;width:auto;margin:20px auto 0;"><i class="fas fa-arrow-left"></i> Volver a la tienda</a></div>';
 }
 
+const escHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
 function renderSummary() {
   const itemsContainer = document.getElementById('summary-items');
   const subtotalSpan = document.getElementById('subtotal-val');
   const totalSpan = document.getElementById('total-val');
   if (!itemsContainer) return;
-  
-  let subtotal = 0, html = '';
-  cart.forEach((item) => { 
-    const itemTotal = item.price * item.qty; 
-    subtotal += itemTotal; 
-    html += '<div class="sum-item"><div class="sum-img">' + (item.img ? '<img src="' + item.img + '" alt="' + item.name + '" onerror="this.src=\'https://via.placeholder.com/80\'">' : '<div style="display:flex;align-items:center;justify-content:center;height:100%;">📦</div>') + '</div><div style="flex:1;"><div class="sum-name">' + item.name + '</div><div class="sum-qty">Cantidad: ' + item.qty + '</div></div><div class="sum-price">S/ ' + itemTotal.toFixed(2) + '</div></div>'; 
-  });
-  
-  itemsContainer.innerHTML = html;
+
+  let subtotal = 0;
+  itemsContainer.innerHTML = cart.map((item, idx) => {
+    const itemTotal = item.price * item.qty;
+    if (!item.problema) subtotal += itemTotal;
+    const detalle = [item.size && 'Talla ' + item.size, item.color && 'Color ' + item.color].filter(Boolean).join(', ');
+    return `<div class="sum-item">
+      <div class="sum-img">${item.img ? `<img src="${escHtml(item.img)}" alt="${escHtml(item.name)}">` : '📦'}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="sum-name">${escHtml(item.name)}</div>
+        <div class="sum-qty">${escHtml(detalle)}</div>
+        <div class="sum-qty">S/ ${item.price.toFixed(2)} c/u</div>
+        ${item.problema ? `<div class="field-error" style="display:block">${escHtml(item.problema)}</div>` : ''}
+        <div class="sum-actions">
+          <button type="button" onclick="cambiarCantidad(${idx},-1)" aria-label="Quitar una unidad">−</button>
+          <span>${item.qty}</span>
+          <button type="button" onclick="cambiarCantidad(${idx},1)" aria-label="Agregar una unidad">+</button>
+          <button type="button" onclick="quitarItem(${idx})" aria-label="Eliminar producto"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>
+      <div class="sum-price">S/ ${itemTotal.toFixed(2)}</div>
+    </div>`;
+  }).join('');
   subtotalSpan.textContent = subtotal.toFixed(2);
   totalSpan.textContent = subtotal.toFixed(2);
 }
@@ -1302,15 +1345,13 @@ function renderSummary() {
 async function saveOrderToSupabase(orderData) {
   const { data, error } = await supabaseClient
     .from('orders')
-    .insert([orderData])
-    .select();
+    .insert([orderData]);   // sin .select(): un invitado no necesita permiso para leer pedidos
   
   if (error) {
     console.error('Error guardando pedido en Supabase:', error);
     throw error;
   }
   
-  console.log('✅ Pedido guardado en Supabase:', data);
   return data;
 }
 
@@ -1398,6 +1439,10 @@ function validateForm() {
     document.getElementById('destino-search').classList.remove('error'); 
   }
   
+  const errMetodo = document.getElementById('err-method');
+  errMetodo.textContent = selectedMethod ? '' : 'Elige cómo vas a pagar';
+  if (!selectedMethod) isValid = false;
+
   return isValid;
 }
 
@@ -1420,13 +1465,14 @@ function buildWhatsAppMessage(orderId) {
   message += "📱 *Teléfono:* " + phone + "\n";
   if (whatsapp) message += "💬 *WhatsApp:* " + whatsapp + "\n";
   message += "\n📦 *PRODUCTOS:*\n";
-  message += cart.map(item => "• " + item.name + " × " + item.qty + " — S/ " + (item.price * item.qty).toFixed(2)).join('\n');
+  message += cart.map(item => "• " + item.name + (item.size ? " (Talla " + item.size + ")" : "") + " × " + item.qty + " — S/ " + (item.price * item.qty).toFixed(2)).join('\n');
   message += "\n\n💰 *Subtotal:* S/ " + subtotal.toFixed(2) + "\n";
   message += "*💳 Método de pago:* " + methodNames[selectedMethod] + "\n\n";
   message += "🚚 *Envío (Shalom Express):*\n";
   message += "Agencia: " + destino + "\n";
   message += "*El costo de envío se calculará y coordinará aparte*\n\n";
   if (note) message += "📝 *Nota:* " + note + "\n\n";
+  message += "📎 Adjunto la captura de mi pago.\n\n";
   message += "✨ *¡Gracias por tu compra!*";
   
   return encodeURIComponent(message);
@@ -1443,6 +1489,13 @@ async function confirmOrder() {
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
   
   try {
+    const revision = await revisarConTienda();
+    if (revision.hayProblemas || revision.cambios || !cart.length) {
+      showToast('Revisa tu carrito: cambió el stock o el precio');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirmar pedido';
+      return;
+    }
     const name = document.getElementById('f-name').value.trim(); 
     const lastname = document.getElementById('f-lastname').value.trim(); 
     const id = document.getElementById('f-id').value.trim(); 
@@ -1465,12 +1518,16 @@ async function confirmOrder() {
       destination: destino,
       payment_method: selectedMethod,
       items: cart.map(item => ({
+        productId: item.pid,
         name: item.name,
         price: item.price,
         qty: item.qty,
-        size: item.size || '',
-        img: item.img || '',
-        image: item.img || item.image || ''
+        size: item.size,
+        sizeIndex: item.sizeIndex,
+        color: item.color,
+        img: item.img,
+        image: item.img,
+        stockPending: true   // el panel descuenta el stock al confirmar el pago
       })),
       total: subtotal,
       status: 'pending',
@@ -1487,6 +1544,7 @@ async function confirmOrder() {
     // Construir mensaje de WhatsApp
     const message = buildWhatsAppMessage(orderId);
     const whatsappLink = "https://wa.me/51956063145?text=" + message;
+    document.getElementById('order-number').textContent = '#' + orderId;
     const whatsappLinkElement = document.getElementById('whatsapp-link');
     if (whatsappLinkElement) whatsappLinkElement.href = whatsappLink;
     
@@ -1498,6 +1556,7 @@ async function confirmOrder() {
     
     // Limpiar carrito
     localStorage.removeItem('dzoe_cart');
+    localStorage.removeItem('dzoeCart');
     localStorage.removeItem('checkout_cart');
     if (checkoutUser) {
       supabaseClient.from('cart_items').delete().eq('user_id', checkoutUser.id).then(()=>{}).catch(()=>{});
@@ -1596,25 +1655,6 @@ function selectMethod(method) {
   });
 }
 
-function previewUpload(input, previewId) { 
-  const file = input.files[0]; 
-  if (!file) return; 
-  const reader = new FileReader(); 
-  reader.onload = (e) => { 
-    const preview = document.getElementById(previewId); 
-    if (preview) { 
-      preview.querySelector('img').src = e.target.result; 
-      preview.style.display = 'block'; 
-    } 
-    const uploadArea = input.closest('.upload-area'); 
-    if (uploadArea) { 
-      uploadArea.querySelector('.upload-icon').innerHTML = '<i class="fas fa-check-circle"></i>'; 
-      uploadArea.querySelector('.upload-text').textContent = file.name; 
-    } 
-  }; 
-  reader.readAsDataURL(file); 
-}
-
 function copyText(text) { 
   navigator.clipboard.writeText(text); 
   showToast('📋 Copiado al portapapeles'); 
@@ -1648,13 +1688,11 @@ function init() {
   
   // Escuchar cambios en el carrito desde otras pestañas
   window.addEventListener('storage', (e) => { 
-    if (e.key === 'dzoe_cart' || e.key === 'checkout_cart') loadCart(); 
+    if (e.key === 'dzoe_cart') loadCart(); 
   }); 
 }
 
 init();
-// Ensure initial payment method is visible
-setTimeout(function() { selectMethod('yape'); }, 100);
 </script>
 </body>
 </html>

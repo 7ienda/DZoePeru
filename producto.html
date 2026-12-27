@@ -279,6 +279,7 @@ body.dark-mode .cart-item{border-color:#3a3050;}
   .scroll-top-btn{bottom:20px;left:16px;}
 }
 </style>
+<script src="/dzoe-comun.js"></script>
 </head>
 <body>
 
@@ -561,7 +562,7 @@ function renderProduct(p){
   const sizes   = p.sizes||[];
   const imgs    = p.images?.length ? p.images : (p.image?[p.image]:[]);
   const hasStock= sizes.some(s=>s.stock>0);
-  const prices  = sizes.filter(s=>s.price>0).map(s=>s.price);
+  const prices  = sizes.filter(s=>s.price>0).map(s=>dzPrecio(p,s));
   const minP    = prices.length ? Math.min(...prices) : 0;
   const cat     = p.categories?.[0]||'Ropa Infantil';
   const slug    = buildSlug(p);
@@ -665,6 +666,8 @@ function switchImg(src,idx,thumbEl){
 // ── Tallas ──
 function selectSize(idx,btn){
   selectedSizeIdx=idx;
+  const precio=dzPrecio(currentProduct,(currentProduct.sizes||[])[idx]);
+  if(precio>0) document.getElementById('priceValue').textContent=`S/ ${precio.toFixed(2)}`;
   document.querySelectorAll('.size-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));
 }
 
@@ -672,19 +675,21 @@ function selectSize(idx,btn){
 //  CARRITO
 // ══════════════════════════════════════════
 function loadCart(){
-  try{return JSON.parse(localStorage.getItem('dzoe_cart')||'[]');}catch{return[];}
+  try{return JSON.parse(localStorage.getItem('dzoe_cart')||'[]').map(dzNormalizar);}catch{return[];}
 }
-function saveCart(cart){localStorage.setItem('dzoe_cart',JSON.stringify(cart));}
+function saveCart(cart){localStorage.setItem('dzoe_cart',JSON.stringify(cart));localStorage.setItem('dzoeCart',JSON.stringify(cart));}
 
 function addToCartFromPage(){
   if(!currentProduct) return;
   const sizes=currentProduct.sizes||[];
   const sz=sizes[selectedSizeIdx]||{};
-  const price=sz.price||0;
+  const price=dzPrecio(currentProduct,sz);
+  if(!(sz.stock>0)||!(price>0)){ showNotif('⚠️ Elige una talla disponible'); return; }
   const cart=loadCart();
-  const existing=cart.find(i=>String(i.id)===String(currentProduct.id)&&i.size===sz.size);
-  if(existing){ existing.qty=(existing.qty||1)+1; }
-  else{ cart.push({id:currentProduct.id,name:currentProduct.name,price,size:sz.size||'',image:currentImgs[0]||'',qty:1}); }
+  const existing=cart.find(i=>String(i.pid)===String(currentProduct.id)&&i.size===(sz.size||'')&&(i.sizeIndex??selectedSizeIdx)===selectedSizeIdx);
+  if(existing&&existing.qty>=sz.stock){ showNotif('⚠️ Ya tienes todas las unidades disponibles'); return; }
+  if(existing){ existing.qty+=1; }
+  else{ cart.push({pid:currentProduct.id,name:currentProduct.name,price,size:sz.size||'',sizeIndex:selectedSizeIdx,color:currentProduct.color||'',img:currentImgs[0]||'',image:currentImgs[0]||'',qty:1}); }
   saveCart(cart);
   renderCartCount();
   showNotif('🛒 ¡Producto agregado al carrito!');

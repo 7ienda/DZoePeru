@@ -957,6 +957,8 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
 .slug-input-wrap input:focus { outline: none; }
 
 </style>
+<script src="/dzoe-comun.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 </head>
 <body>
 
@@ -3675,7 +3677,7 @@ async function loadAllData() {
   const _badgeAlmacen = document.getElementById('badge-almacen'); if (_badgeAlmacen) _badgeAlmacen.textContent = almacenItems.length;
   categories = (categoriesRes.data || []).map(c => ({ name: c.name, emoji: c.emoji, color: c.color }));
   applyCatAssignments();
-  orders = (ordersRes.data || []).map(o => {
+  orders = (ordersRes.data || []).map(dzLimpiarPedido).map(o => {
     o.adelanto = parseFloat(o.adelanto) || 0;
     o.deuda = parseFloat(o.deuda) || 0;
     return o;
@@ -3683,7 +3685,7 @@ async function loadAllData() {
   // Sincronizar overrides de clientes desde Supabase a localStorage
   if (clientOverridesRes.data && clientOverridesRes.data.length) {
     const overridesMap = {};
-    clientOverridesRes.data.forEach(row => {
+    dzLimpiar(clientOverridesRes.data).forEach(row => {
       overridesMap[row.client_key] = {
         name: row.name || '',
         lastname: row.lastname || '',
@@ -3698,7 +3700,7 @@ async function loadAllData() {
   // Sincronizar fusiones de clientes duplicados desde Supabase (si la tabla existe)
   if (clientMergesRes && !clientMergesRes.error && clientMergesRes.data && clientMergesRes.data.length) {
     const localMerges = getClientMerges();
-    clientMergesRes.data.forEach(row => { if (row.alias_key && row.canonical_key) localMerges[row.alias_key] = row.canonical_key; });
+    dzLimpiar(clientMergesRes.data).forEach(row => { if (row.alias_key && row.canonical_key) localMerges[row.alias_key] = row.canonical_key; });
     localStorage.setItem('dzoe_client_merges', JSON.stringify(localMerges));
   }
   if (!categories.length) {
@@ -4061,7 +4063,7 @@ async function updateOrderStatus(id, newStatus) {
   } else if (wasCancelled && newStatus !== 'cancelled') {
     await _decrementStockForItems(o.items);
   }
-  if (newStatus === 'confirmed') registrarVentaEnFinanzas(o);
+  if (newStatus === 'confirmed') { await _aplicarStockPendiente(o); registrarVentaEnFinanzas(o); }
   updateDashboard();
   showAlert('Estado actualizado');
 }
@@ -4199,6 +4201,7 @@ async function linkSoldProduct(key, productId) {
         const it = order.items[idx];
         if (!it) return;
         it.productId = prod.id;
+        if (!order.manual && order.status === 'pending') it.stockPending = true;
         if (it.cost == null) {
           const sizeObj = prod.sizes?.find(s => _normName(s.size) === _normName(it.size));
           it.cost = sizeObj?.cost || 0;
@@ -4574,7 +4577,7 @@ async function doConfirmSale(id) {
     if (error) { showAlert('Error al confirmar', 'error'); return; }
   }
   const o = orders.find(o => o.id === id);
-  if (o) { o.status = 'confirmed'; registrarVentaEnFinanzas(o); }
+  if (o) { o.status = 'confirmed'; await _aplicarStockPendiente(o); registrarVentaEnFinanzas(o); }
   document.getElementById('confirm-sale-modal').classList.remove('open');
   updateDashboard();
   filterSales();
@@ -5147,7 +5150,7 @@ async function loadReingresoAlerts() {
 
   // Agrupar por producto
   const byProduct = {};
-  data.forEach(a => {
+  dzLimpiar(data).forEach(a => {
     const key = a.product_name || a.product_id;
     if (!byProduct[key]) byProduct[key] = { name: a.product_name, id: a.product_id, alerts: [] };
     byProduct[key].alerts.push(a);
@@ -6607,11 +6610,31 @@ function closeNewClientModal() {
 // ============================================
 // STOCK: descontar al vender, restaurar al cancelar/eliminar
 // ============================================
+// Pedidos web: el stock se descuenta una sola vez, al confirmar el pago
+async function _aplicarStockPendiente(o) {
+  if (!supabaseClient) return;
+  const pendientes = (o.items || []).filter(it => it.stockPending && it.productId);
+  if (!pendientes.length) return;
+  const { data: frescos, error } = await supabaseClient.from('products')
+    .select('id,sizes,status').in('id', pendientes.map(it => it.productId));
+  if (error) { showAlert('No se pudo leer el stock. Vuelve a confirmar.', 'error'); return; }
+  frescos.forEach(f => { const p = products.find(x => String(x.id) === String(f.id)); if (p) Object.assign(p, f); });
+  pendientes.forEach(it => {
+    const p = products.find(x => String(x.id) === String(it.productId));
+    const idx = p ? dzIndiceTalla(p, it) : -1;
+    if (idx < 0 || (p.sizes[idx].stock || 0) < it.qty) showAlert(`Stock insuficiente: ${it.name} ${it.size || ''}. Revísalo.`, 'error');
+    it.stockPending = false;
+  });
+  const { error: errPedido } = await supabaseClient.from('orders').update({ items: o.items }).eq('id', o.id);
+  if (errPedido) { pendientes.forEach(it => it.stockPending = true); showAlert('No se descontó el stock. Vuelve a confirmar.', 'error'); return; }
+  await _decrementStockForItems(pendientes);
+}
+
 async function _decrementStockForItems(items) {
   if (!items || !items.length) return;
   const touchedIds = new Set();
   for (const it of items) {
-    if (!it.productId) continue;
+    if (!it.productId || it.stockPending) continue;
     const p = products.find(x => String(x.id) === String(it.productId));
     if (!p || !p.sizes) continue;
     let sizeObj = null;
@@ -6651,7 +6674,7 @@ async function _restoreStockForItems(items) {
   if (!items || !items.length) return;
   const touchedIds = new Set();
   for (const it of items) {
-    if (!it.productId) continue;
+    if (!it.productId || it.stockPending) continue;
     const p = products.find(x => String(x.id) === String(it.productId));
     if (!p || !p.sizes) continue;
     let sizeObj = null;
@@ -7021,9 +7044,12 @@ async function removeItemFromBolsita(orderId, itemIndex) {
 
   // Devolver el stock a la talla del producto (busca por productId, y si no existe —
   // ventas antiguas sin ese dato— cae a un match por nombre normalizado)
-  const p = _findSoldProduct(item);
+  // Si el stock aún no se descontó (pedido web sin confirmar), no hay nada que devolver
+  const p = item.stockPending ? null : _findSoldProduct(item);
   let stockMsg = '';
-  if (p) {
+  if (item.stockPending) {
+    stockMsg = '';
+  } else if (p) {
     const targetSize = _normName(item.size);
     const sizeObj = p.sizes?.find(s => _normName(s.size) === targetSize);
     if (sizeObj) {
@@ -7938,7 +7964,7 @@ function renderSuppliersSection() {
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="background:${st.c};color:${st.t};padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;">${st.l}</span>
               <span style="font-family:Baloo2,cursive;font-weight:700;color:var(--rose);">S/${(o.total||0).toFixed(2)}</span>
-              <select onchange="updateOrderStatus(${s.id},${o.id},this.value)" style="font-size:11px;padding:3px 6px;border:1.5px solid var(--line);border-radius:6px;font-family:'Nunito',sans-serif;">
+              <select onchange="updateSupplierOrderStatus(${s.id},${o.id},this.value)" style="font-size:11px;padding:3px 6px;border:1.5px solid var(--line);border-radius:6px;font-family:'Nunito',sans-serif;">
                 ${['pending','confirmed','shipped','received','cancelled'].map(v=>`<option value="${v}" ${v===o.status?'selected':''}>${statusMap[v].l}</option>`).join('')}
               </select>
               <button class="icon-btn delete-btn" onclick="deleteOrder(${s.id},${o.id})" title="Eliminar orden" style="width:26px;height:26px;"><i class="fas fa-trash" style="font-size:10px;"></i></button>
@@ -7971,7 +7997,7 @@ function renderSuppliersSection() {
   }).join('');
 }
 
-function updateOrderStatus(supplierId, orderId, newStatus) {
+function updateSupplierOrderStatus(supplierId, orderId, newStatus) {
   const sup = suppliers.find(s=>s.id===supplierId); if(!sup) return;
   const ord = (sup.orders||[]).find(o=>o.id===orderId); if(!ord) return;
   ord.status = newStatus;
@@ -8286,6 +8312,7 @@ async function marcarDeudaPagada(id) {
   if (supabaseClient) {
     await supabaseClient.from('orders').update({ adelanto: o.total, deuda: 0, status: 'confirmed' }).eq('id', id);
   }
+  await _aplicarStockPendiente(o);
   registrarVentaEnFinanzas(o);
   renderDeudores(); filterSales();
   if (document.getElementById('clients-section')?.style.display !== 'none') renderClientsSection();
@@ -8338,7 +8365,7 @@ async function saveAdelantoPlus() {
   if (supabaseClient) {
     await supabaseClient.from('orders').update({ adelanto: nuevoAdelanto, deuda: nuevaDeuda, status: nuevoStatus }).eq('id', adelantoPlusOrderId);
   }
-  if (nuevaDeuda === 0) registrarVentaEnFinanzas(o);
+  if (nuevaDeuda === 0) { await _aplicarStockPendiente(o); registrarVentaEnFinanzas(o); }
   document.getElementById('adelanto-plus-modal').classList.remove('open');
   renderDeudores(); filterSales();
   if (document.getElementById('clients-section')?.style.display !== 'none') renderClientsSection();
@@ -8526,7 +8553,7 @@ async function loadBlogPostsFromSupabase() {
     const { data, error } = await supabaseClient.from('blog_posts').select('*').order('created_at', { ascending: false });
     if (!error && data) {
       blogPosts = data.map(p => ({
-        id: p.id, slug: p.slug, titulo: p.titulo, extracto: p.extracto, contenido: p.contenido,
+        id: p.id, slug: p.slug, titulo: p.titulo, extracto: p.extracto, contenido: DOMPurify.sanitize(p.contenido || ''),
         categoria: p.categoria, tags: p.tags || [], imagen: p.imagen, imagen_alt: p.imagen_alt,
         autor: p.autor, fecha: p.fecha, status: p.status, featured: p.featured,
         seo_title: p.seo_title, seo_desc: p.seo_desc, focus_kw: p.focus_kw, reading_time: p.reading_time,
