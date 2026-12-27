@@ -21,42 +21,42 @@ window.SUPABASE_CONFIG = SUPABASE_CONFIG;
 <style>
 :root {
   /* === D'Zoe Perú — Sistema de diseño moderno (evolución profesional de la lila de marca) === */
-  --rose:        #7C6AE8;   /* violeta-índigo principal (antes lila pastel) */
-  --rose-dark:   #5B47C7;   /* índigo profundo — CTAs y estados activos */
-  --rose-mid:    #9686EE;
-  --rose-light:  #E4E0FC;
-  --rose-xlight: #EFEDFC;
-  --rose-soft:   #F5F4FE;
-  --cta:         #7C6AE8;
-  --cta-dark:    #5B47C7;
+  --rose:        #B95F70;   /* violeta-índigo principal (antes lila pastel) */
+  --rose-dark:   #9C4A5B;   /* índigo profundo — CTAs y estados activos */
+  --rose-mid:    #D97988;
+  --rose-light:  #F8C8CE;
+  --rose-xlight: #FCE4E7;
+  --rose-soft:   #FDF1F3;
+  --cta:         #B95F70;
+  --cta-dark:    #9C4A5B;
   --mint:        #12A583;   /* verde-teal más sobrio */
   --mint-light:  #BFEBDF;
   --mint-soft:   #E7F8F3;
-  --lavender:    #9686EE;
-  --lav-light:   #EDEAFD;
+  --lavender:    #D97988;
+  --lav-light:   #F0E8F8;
   --peach:       #A73759;
   --peach-light: #FBE8D0;
   --sky:         #4C9FDB;
   --sky-light:   #DEEEFA;
-  --bg:          #F6F6FB;   /* gris-lila neutro, muy sobrio */
-  --bg2:         #EEEEF6;
+  --bg:          #FFF9F1;   /* gris-lila neutro, muy sobrio */
+  --bg2:         #F4EBDD;
   --card:        #FFFFFF;
-  --text:        #191A2E;   /* casi negro con matiz índigo — más profesional que el morado */
-  --text2:       #4C4E6B;
-  --muted:       #8688A3;
-  --line:        #E4E4EF;
-  --line2:       #EAEAF3;
+  --text:        #352B3F;   /* casi negro con matiz índigo — más profesional que el morado */
+  --text2:       #6F6275;
+  --muted:       #8C7F92;
+  --line:        #EBDDE2;
+  --line2:       #F1E6EA;
   --white:       #FFFFFF;
-  --border:      #E4E4EF;
-  --shadow:      0 1px 2px rgba(20,20,43,.04), 0 2px 10px rgba(20,20,43,.06);
-  --shadow-md:   0 6px 20px rgba(20,20,43,.09);
-  --shadow-lg:   0 18px 44px rgba(20,20,43,.16);
+  --border:      #EBDDE2;
+  --shadow:      0 1px 2px rgba(53,43,63,.04), 0 2px 10px rgba(53,43,63,.06);
+  --shadow-md:   0 6px 20px rgba(53,43,63,.09);
+  --shadow-lg:   0 18px 44px rgba(53,43,63,.16);
   --radius: 18px; --radius-sm: 12px; --radius-xs: 8px;
   --green: #158F63; --green-light: #DCF3EA;
   --orange: #B5680B; --orange-light: #FBEBD2;
   --red: #C22222; --red-light: #FBE3E3;
   --blue: #1B57C4; --blue-light: #DEE9FB;
-  --purple: #5B47C7; --purple-light: #ECE9FE;
+  --purple: #9C4A5B; --purple-light: #FCE4E7;
   --sidebar-w: 272px;
   --trans: .25s cubic-bezier(0.22,0.9,0.36,1);
 }
@@ -112,7 +112,7 @@ body.dark-mode ::-webkit-scrollbar-track { background: var(--bg2); }
 body.dark-mode .cat-add-form { background: var(--bg2); }
 body.dark-mode .login-input { background: var(--bg2); color: var(--text); }
 .dark-toggle { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 16px; transition: all .25s; flex-shrink: 0; }
-.dark-toggle:hover { border-color: var(--rose); color: var(--rose); transform: rotate(22deg) scale(1.08); box-shadow: 0 4px 14px rgba(124,106,232,.2); }
+.dark-toggle:hover { border-color: var(--rose); color: var(--rose); transform: rotate(22deg) scale(1.08); box-shadow: 0 4px 14px rgba(217,121,136,.2); }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -153,7 +153,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   border: 1px solid rgba(255,255,255,.9);
   border-radius: 32px; padding: 52px 48px;
   width: 100%; max-width: 428px; position: relative; z-index: 1;
-  box-shadow: 0 36px 80px rgba(155,133,212,0.30), 0 0 0 1px rgba(255,255,255,.5) inset;
+  box-shadow: 0 36px 80px rgba(217,121,136,0.30), 0 0 0 1px rgba(255,255,255,.5) inset;
   animation: loginSlideUp .5s cubic-bezier(.16,1,.3,1);
 }
 @keyframes loginSlideUp { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
@@ -163,7 +163,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   background: var(--rose-dark);
   display: flex; align-items: center; justify-content: center;
   font-size: 34px; margin: 0 auto 18px;
-  box-shadow: 0 14px 36px rgba(91,71,199,.38);
+  box-shadow: 0 14px 36px rgba(185,95,112,.38);
 }
 .login-logo h1 { font-family: 'Baloo 2', cursive; font-size: 36px; color: var(--text); font-weight: 800; letter-spacing: -.01em; }
 .login-logo h1 em { color: var(--rose); font-style: normal; }
@@ -178,7 +178,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   color: var(--text); outline: none; transition: border-color .2s, box-shadow .2s;
 }
 .login-input::placeholder { color: var(--muted); font-weight: 500; }
-.login-input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(124,106,232,.12); }
+.login-input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(217,121,136,.12); }
 .login-input-icon {
   position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
   color: var(--muted); font-size: 14px; cursor: pointer;
@@ -189,9 +189,9 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   color: #fff; border: none; border-radius: 13px;
   font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
   cursor: pointer; margin-top: 10px; transition: all .25s;
-  box-shadow: 0 10px 28px rgba(91,71,199,.35); letter-spacing: .01em;
+  box-shadow: 0 10px 28px rgba(185,95,112,.35); letter-spacing: .01em;
 }
-.login-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(91,71,199,.48); background: #4C3AB0; }
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(185,95,112,.48); background: #4C3AB0; }
 .login-error { background: rgba(220,32,32,.10); border: 1px solid rgba(220,32,32,.2); color: #e05050; border-radius: 11px; padding: 13px 17px; font-size: 13px; margin-bottom: 20px; display: none; font-weight: 600; }
 .login-error.show { display: block; }
 
@@ -200,7 +200,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
    ============================================ */
 .sidebar {
   position: fixed; left: 0; top: 0; width: var(--sidebar-w); height: 100vh;
-  background: #14132A;
+  background: #352B3F;
   overflow-y: auto; z-index: 200; transition: transform 0.3s;
   scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent;
   box-shadow: 1px 0 0 rgba(255,255,255,.04), 4px 0 28px rgba(10,8,26,.28);
@@ -234,7 +234,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 }
 .menu-btn:hover { background: rgba(255,255,255,.08); color: #fff; transform: none; }
 .menu-btn.active {
-  background: linear-gradient(90deg, rgba(124,106,232,.22), rgba(124,106,232,.06));
+  background: linear-gradient(90deg, rgba(217,121,136,.22), rgba(217,121,136,.06));
   color: #fff; border-left: 3px solid var(--rose-mid);
   box-shadow: none; font-weight: 700;
 }
@@ -252,7 +252,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   backdrop-filter: blur(22px); border-bottom: 1px solid var(--border);
   padding: 0 40px; height: 68px; display: flex;
   align-items: center; justify-content: space-between; z-index: 100;
-  box-shadow: 0 1px 0 rgba(20,20,43,.03);
+  box-shadow: 0 1px 0 rgba(53,43,63,.03);
 }
 body.dark-mode .topbar { background: rgba(20,20,31,.92); }
 .topbar-left { display: flex; align-items: center; gap: 14px; }
@@ -334,7 +334,7 @@ body.dark-mode .topbar { background: rgba(20,20,31,.92); }
 .form-group { display: flex; flex-direction: column; gap: 7px; }
 label { font-size: 11px; font-weight: 800; color: var(--text2); letter-spacing: .08em; text-transform: uppercase; }
 input, select, textarea { border: 1.5px solid var(--border); border-radius: 11px; padding: 11px 15px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; width: 100%; transition: border-color .2s, box-shadow .2s; background: var(--bg); color: var(--text); }
-input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: none; box-shadow: 0 0 0 3.5px rgba(124,106,232,.10); background: var(--card); }
+input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: none; box-shadow: 0 0 0 3.5px rgba(217,121,136,.10); background: var(--card); }
 .toggle-group { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border: 1.5px solid var(--line); border-radius: 11px; cursor: pointer; transition: all .2s; }
 .toggle-group.on { border-color: var(--rose); background: var(--rose-xlight); }
 .toggle { width: 40px; height: 22px; background: var(--line); border-radius: 99px; position: relative; flex-shrink: 0; transition: background .2s; }
@@ -379,7 +379,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .product-seo-badge, .product-origin-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
 .product-seo-badge.seo-ok { color: var(--green); }
 .product-seo-badge.seo-bad { color: var(--orange); }
-.product-origin-badge { color: #7c3aed; font-size: 11px; }
+.product-origin-badge { color: #8061A8; font-size: 11px; }
 .product-ribbon { position: absolute; top: 12px; left: -6px; padding: 4px 12px 4px 10px; font-size: 10px; font-weight: 800; border-radius: 0 99px 99px 0; letter-spacing: .04em; text-transform: uppercase; box-shadow: 2px 2px 10px rgba(0,0,0,.20); }
 .product-ribbon::before { content:''; position:absolute; left:0; bottom:-5px; border-width:5px 0 0 6px; border-style:solid; border-color:transparent; filter:brightness(.6); }
 .product-card-body { padding: 16px 17px; }
@@ -396,7 +396,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .sold-sort-group { display: flex; gap: 6px; background: var(--bg2); padding: 4px; border-radius: 99px; border: 1.5px solid var(--line2); }
 .sold-sort-btn { border: none; background: transparent; color: var(--text2); font-size: 11.5px; font-weight: 700; padding: 8px 14px; border-radius: 99px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .18s; white-space: nowrap; }
 .sold-sort-btn:hover { color: var(--rose-dark); }
-.sold-sort-btn.active { background: var(--rose); color: #fff; box-shadow: 0 3px 10px rgba(91,71,199,0.30); }
+.sold-sort-btn.active { background: var(--rose); color: #fff; box-shadow: 0 3px 10px rgba(185,95,112,0.30); }
 .product-card.sold-card.top3 { border-width: 2px; box-shadow: 0 6px 20px rgba(212,175,55,0.18); }
 .product-card.sold-card.top3:hover { box-shadow: 0 10px 28px rgba(212,175,55,0.28); }
 .rank-badge { position: absolute; top: 10px; left: 10px; color: #fff; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; letter-spacing: .02em; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
@@ -435,7 +435,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .pagination-btns { display: flex; gap: 6px; align-items: center; }
 .page-btn { width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--card); color: var(--text2); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; font-family: 'Nunito', sans-serif; font-weight: 700; }
 .page-btn:hover:not(:disabled) { border-color: var(--rose); color: var(--rose); background: var(--rose-xlight); }
-.page-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); box-shadow: 0 4px 14px rgba(124,106,232,.35); }
+.page-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); box-shadow: 0 4px 14px rgba(217,121,136,.35); }
 .page-btn:disabled { opacity: .35; cursor: not-allowed; }
 .page-size-select { font-size: 12px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 9px; font-weight: 600; }
 
@@ -470,7 +470,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .cat-group-body.collapsed { display: none; }
 .cat-card {
   background: var(--card); border: 1.5px solid var(--line2); border-radius: 14px; padding: 14px 16px;
-  transition: all .2s; box-shadow: 0 1px 6px rgba(91,71,199,.07);
+  transition: all .2s; box-shadow: 0 1px 6px rgba(185,95,112,.07);
   cursor: grab; display: flex; flex-direction: column; gap: 10px;
 }
 .cat-card:active { cursor: grabbing; opacity: .7; }
@@ -508,7 +508,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .order-id { font-family: monospace; font-size: 11px; color: var(--muted); }
 .sale-total { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 800; color: var(--rose); }
 .sale-method-badge { font-size: 10px; padding: 3px 9px; border-radius: 99px; font-weight: 800; }
-.badge-yape { background: #f3e8ff; color: #5B47C7; }
+.badge-yape { background: #f3e8ff; color: #9C4A5B; }
 .badge-plin { background: var(--blue-light); color: var(--blue); }
 .badge-sip { background: #d1fae5; color: #065f46; }
 .badge-bank { background: var(--orange-light); color: var(--orange); }
@@ -524,11 +524,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .cli-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .cli-chip { display: inline-flex; align-items: center; gap: 7px; padding: 9px 17px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); color: var(--text2); font-family: 'Nunito', sans-serif; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: all .22s; white-space: nowrap; }
 .cli-chip:hover { border-color: var(--rose); color: var(--rose-dark); transform: translateY(-1px); }
-.cli-chip.active { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; box-shadow: 0 8px 20px rgba(91,71,199,.32); }
+.cli-chip.active { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; box-shadow: 0 8px 20px rgba(185,95,112,.32); }
 .cli-chip .cli-chip-count { background: rgba(0,0,0,.12); padding: 1px 8px; border-radius: 99px; font-size: 10.5px; }
 .cli-chip.active .cli-chip-count { background: rgba(255,255,255,.25); }
 
-.avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 15px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(91,71,199,.3); }
+.avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 15px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(185,95,112,.3); }
 .avatar-circle.vip { background: linear-gradient(135deg, #f0b840, #c98a12); box-shadow: 0 4px 12px rgba(201,138,18,.35); }
 .cli-name-cell { display: flex; align-items: center; gap: 11px; }
 
@@ -546,7 +546,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 /* Modal detalle de cliente */
 #client-detail-modal .modal { max-width: 620px; }
 .cli-detail-head { display: flex; align-items: center; gap: 16px; padding: 4px 0 18px; border-bottom: 1.5px solid var(--line2); margin-bottom: 18px; }
-.cli-detail-avatar { width: 62px; height: 62px; border-radius: 20px; background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 24px; flex-shrink: 0; box-shadow: 0 8px 20px rgba(91,71,199,.35); }
+.cli-detail-avatar { width: 62px; height: 62px; border-radius: 20px; background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 24px; flex-shrink: 0; box-shadow: 0 8px 20px rgba(185,95,112,.35); }
 .cli-detail-avatar.vip { background: linear-gradient(135deg, #f0b840, #c98a12); box-shadow: 0 8px 20px rgba(201,138,18,.4); }
 .cli-mini-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
 .cli-mini-stat { background: var(--bg2); border-radius: 14px; padding: 12px 14px; text-align: center; }
@@ -556,7 +556,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .cli-bolsita-card.open { border-color: var(--sky); background: var(--sky-light); }
 .cli-bolsita-items { font-size: 12px; color: var(--text2); margin: 6px 0 10px; line-height: 1.5; }
 
-.cli-merge-bar { display: flex; align-items: center; justify-content: space-between; background: var(--rose-dark); color: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 18px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 26px rgba(91,71,199,.32); animation: cliMergeBarIn .25s ease; }
+.cli-merge-bar { display: flex; align-items: center; justify-content: space-between; background: var(--rose-dark); color: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 18px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 26px rgba(185,95,112,.32); animation: cliMergeBarIn .25s ease; }
 @keyframes cliMergeBarIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 #clients-table-body input[type="checkbox"], #cli-select-all { width: 16px; height: 16px; cursor: pointer; accent-color: var(--rose-dark); }
 
@@ -580,7 +580,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .ventas-hero-card {
   position: relative; overflow: hidden; border-radius: 16px; padding: 14px 16px;
   background: linear-gradient(135deg, var(--rose-dark), var(--rose));
-  color: #fff; box-shadow: 0 14px 32px rgba(91,71,199,.30); display: flex; flex-direction: column; gap: 3px;
+  color: #fff; box-shadow: 0 14px 32px rgba(185,95,112,.30); display: flex; flex-direction: column; gap: 3px;
 }
 .ventas-hero-card::after {
   content: ''; position: absolute; right: -24px; top: -24px; width: 90px; height: 90px; border-radius: 50%;
@@ -644,7 +644,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 .sup-tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
 .sup-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); color: var(--text2); font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; transition: all .22s; }
 .sup-tab-btn:hover { border-color: var(--rose); color: var(--rose-dark); transform: translateY(-1px); }
-.sup-tab-btn.active { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; box-shadow: 0 8px 20px rgba(91,71,199,.32); }
+.sup-tab-btn.active { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; box-shadow: 0 8px 20px rgba(185,95,112,.32); }
 .sup-tab-btn .sup-tab-badge { background: rgba(0,0,0,.12); padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; }
 .sup-tab-btn.active .sup-tab-badge { background: rgba(255,255,255,.25); }
 .sup-tab-pane { animation: cliMergeBarIn .25s ease; }
@@ -666,7 +666,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rose); outline: 
 /* ============================================
    SALUD SEO DE LA TIENDA
    ============================================ */
-.seo-score-hero { background: linear-gradient(135deg, var(--rose-dark), #5B47C7); border-radius: 20px; padding: 26px 30px; color: #fff; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; box-shadow: 0 16px 36px rgba(91,71,199,.28); margin-bottom: 20px; position: relative; overflow: hidden; }
+.seo-score-hero { background: linear-gradient(135deg, var(--rose-dark), #9C4A5B); border-radius: 20px; padding: 26px 30px; color: #fff; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; box-shadow: 0 16px 36px rgba(185,95,112,.28); margin-bottom: 20px; position: relative; overflow: hidden; }
 .seo-score-hero::after { content:''; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.08); }
 .seo-score-ring-wrap { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
 .seo-score-ring-wrap svg { transform: rotate(-90deg); }
@@ -817,14 +817,14 @@ body.dark-mode .origen-card.rank1 { background: linear-gradient(180deg, #302710,
    BUTTONS
    ============================================ */
 .btn { border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; font-family: 'Nunito', sans-serif; transition: all .16s; letter-spacing: 0; }
-.btn-primary { background: var(--rose-dark); color: #fff; box-shadow: 0 1px 2px rgba(20,20,43,.06); }
-.btn-primary:hover { box-shadow: 0 4px 14px rgba(91,71,199,.32); background: #4C3AB0; transform: translateY(-1px); }
+.btn-primary { background: var(--rose-dark); color: #fff; box-shadow: 0 1px 2px rgba(53,43,63,.06); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(185,95,112,.32); background: #4C3AB0; transform: translateY(-1px); }
 .btn-ghost { background: var(--card); border: 1.5px solid var(--line); color: var(--text2); }
 .btn-ghost:hover { border-color: var(--rose-mid); color: var(--rose-dark); background: var(--rose-xlight); }
 .btn-danger { background: var(--red-light); color: var(--red); }
 .btn-loading { opacity: .75; cursor: not-allowed; justify-content: center; }
 .btn-loading i.fa-spinner { font-size: 15px; }
-.btn-danger-solid { background: var(--red); color: #fff; box-shadow: 0 1px 2px rgba(20,20,43,.06); }
+.btn-danger-solid { background: var(--red); color: #fff; box-shadow: 0 1px 2px rgba(53,43,63,.06); }
 .btn-danger-solid:hover { background: #A31D1D; transform: translateY(-1px); }
 
 /* Modal de confirmación premium (reemplaza confirm() nativo) */
@@ -857,7 +857,7 @@ body.dark-mode .origen-card.rank1 { background: linear-gradient(180deg, #302710,
 .seo-check-icon.seo-ok { color: var(--green); }
 .seo-check-icon.seo-bad { color: var(--orange); }
 .remove-image-btn { width: 44px; border: none; border-radius: 12px; background: var(--red-light); color: var(--red); cursor: pointer; flex-shrink: 0; }
-.add-image-btn { background: var(--rose-dark); color: #fff; padding: 10px 18px; border-radius: 14px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,71,199,.3); }
+.add-image-btn { background: var(--rose-dark); color: #fff; padding: 10px 18px; border-radius: 14px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(185,95,112,.3); }
 .preview-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 12px; margin-top: 16px; }
 .preview-item { position: relative; border-radius: 12px; overflow: hidden; height: 80px; border: 1.5px solid var(--line2); }
 .preview-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -959,6 +959,22 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
 </style>
 <script src="/dzoe-comun.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<style>
+/* Menú lateral claro, con los colores de la tienda */
+.sidebar{background:#fff!important;border-right:1px solid #EBDDE2;box-shadow:4px 0 24px rgba(217,121,136,.10)!important;}
+.sidebar-header,.sidebar-footer{border-color:#EBDDE2!important;}
+.sidebar .logo,.sidebar .logo em{color:#352B3F!important;text-shadow:none;}
+.sidebar .logo em{color:#B95F70!important;}
+.sidebar .logo-tagline,.sidebar .menu-label{color:#8C7F92!important;}
+.sidebar .brand-icon{background:#FCE4E7;border-color:#F8C8CE;box-shadow:none;}
+.sidebar .menu-btn,.sidebar .menu-btn *{color:#352B3F!important;}
+.sidebar .menu-btn i{color:#B95F70!important;}
+.sidebar .menu-btn:hover{background:#FDF1F3!important;}
+.sidebar .menu-btn.active{background:#FCE4E7!important;border-left:3px solid #B95F70;}
+.sidebar .menu-btn .badge{background:#F0E8F8!important;border-color:transparent!important;color:#5E447F!important;}
+.sidebar .logout-btn{background:#FFF9F1;color:#352B3F;border-color:#EBDDE2;}
+.sidebar .logout-btn:hover{background:#FCE4E7;color:#352B3F;}
+</style>
 </head>
 <body>
 
@@ -1030,7 +1046,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
     <button class="menu-btn" data-section="add-product-section" onclick="goToSection('add-product-section');switchAddTab('product');renderSizesList();"><i class="fas fa-plus-circle"></i><span>Agregar Producto</span></button>
     <span class="menu-label">Tienda</span>
     <button class="menu-btn" data-section="inventory-section"><i class="fas fa-boxes-stacked"></i><span>Inventario</span><span class="badge" id="badge-products">0</span></button>
-    <button class="menu-btn" data-section="almacen-section" onclick="goToSection('almacen-section');loadAlmacenList();"><i class="fas fa-warehouse" style="color:#7c3aed;"></i><span style="color:#7c3aed;">Almacén</span><span class="badge" id="badge-almacen" style="background:rgba(124,58,237,.3);">0</span></button>
+    <button class="menu-btn" data-section="almacen-section" onclick="goToSection('almacen-section');loadAlmacenList();"><i class="fas fa-warehouse" style="color:#8061A8;"></i><span style="color:#8061A8;">Almacén</span><span class="badge" id="badge-almacen" style="background:rgba(124,58,237,.3);">0</span></button>
     <button class="menu-btn" data-section="sales-section"><i class="fas fa-receipt"></i><span>Ventas</span><span class="badge" id="badge-orders">0</span></button>
     <button class="menu-btn" data-section="sold-products-section"><i class="fas fa-bag-shopping"></i><span>Productos Vendidos</span><span class="badge" id="badge-sold-products">0</span></button>
     <span class="menu-label">Personas</span>
@@ -1042,7 +1058,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
     <button class="menu-btn" data-section="reinvertir-section" onclick="goToSection('reinvertir-section');loadReinvertir();"><i class="fas fa-arrows-rotate" style="color:#1d5fd4;"></i><span style="color:#1d5fd4;">Reinvertir</span><span class="badge" id="badge-reinvertir" style="background:rgba(29,95,212,.22);">S/ 0</span></button>
     <button class="menu-btn" data-section="imprevistos-section" onclick="goToSection('imprevistos-section');loadImprevistos();"><i class="fas fa-triangle-exclamation" style="color:#c97010;"></i><span style="color:#c97010;">Imprevistos</span><span class="badge" id="badge-imprevistos" style="background:rgba(201,112,16,.22);">S/ 0</span></button>
     <button class="menu-btn" data-section="ahorro-section" onclick="goToSection('ahorro-section');loadAhorro();"><i class="fas fa-piggy-bank" style="color:#12A583;"></i><span style="color:#12A583;">Ahorro</span><span class="badge" id="badge-ahorro" style="background:rgba(18,165,131,.18);">S/ 0</span></button>
-    <button class="menu-btn" data-section="inversiones-section" onclick="goToSection('inversiones-section');loadInversiones();"><i class="fas fa-chart-line" style="color:#5B47C7;"></i><span style="color:#5B47C7;">Inversiones</span><span class="badge" id="badge-inversiones" style="background:rgba(91,71,199,.22);">S/ 0</span></button>
+    <button class="menu-btn" data-section="inversiones-section" onclick="goToSection('inversiones-section');loadInversiones();"><i class="fas fa-chart-line" style="color:#9C4A5B;"></i><span style="color:#9C4A5B;">Inversiones</span><span class="badge" id="badge-inversiones" style="background:rgba(185,95,112,.22);">S/ 0</span></button>
     <button class="menu-btn" data-section="personal-section" onclick="goToSection('personal-section');loadPersonal();"><i class="fas fa-wallet" style="color:#a73759;"></i><span style="color:#a73759;">G. Personal</span><span class="badge" id="badge-personal" style="background:rgba(167,55,89,.22);">S/ 0</span></button>
     <span class="menu-label">Contenido</span>
     <button class="menu-btn" data-section="blog-admin-section"><i class="fas fa-pen-nib"></i><span>Blog</span><span class="badge" id="badge-blog">0</span></button>
@@ -1195,7 +1211,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
     <div id="almacen-section" class="page-section" style="display:none;">
       <div class="section">
         <div class="section-header">
-          <div class="section-title"><i class="fas fa-warehouse" style="color:#7c3aed"></i> Almacén</div>
+          <div class="section-title"><i class="fas fa-warehouse" style="color:#8061A8"></i> Almacén</div>
           <div class="inventory-controls">
             <div class="search-input-wrap">
               <i class="fas fa-search"></i>
@@ -1209,7 +1225,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
               <option value="upcoming">⏳ Próximamente</option>
               <option value="arrived">✅ Ya llegó</option>
             </select>
-            <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:#7c3aed;" onclick="goToSection('add-product-section');setTimeout(()=>switchAddTab('upcoming'),80);"><i class="fas fa-plus"></i> Agregar</button>
+            <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#8061A8,#A987D5);border-color:#8061A8;" onclick="goToSection('add-product-section');setTimeout(()=>switchAddTab('upcoming'),80);"><i class="fas fa-plus"></i> Agregar</button>
           </div>
         </div>
         <div class="section-body">
@@ -1241,8 +1257,8 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
       .add-tab{display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:30px;border:2px solid var(--line2);background:var(--card);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;transition:all .2s;}
       .add-tab.active{background:var(--rose);border-color:var(--rose);color:white;}
       .add-tab:not(.active):hover{border-color:var(--rose);color:var(--rose);}
-      .add-tab-upcoming.active{background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:#7c3aed;}
-      .add-tab-upcoming:not(.active):hover{border-color:#7c3aed;color:#7c3aed;}
+      .add-tab-upcoming.active{background:linear-gradient(135deg,#8061A8,#A987D5);border-color:#8061A8;}
+      .add-tab-upcoming:not(.active):hover{border-color:#8061A8;color:#8061A8;}
       </style>
 
       <div class="add-tabs">
@@ -1299,7 +1315,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
       <div id="tab-upcoming-form" style="display:none;">
         <div class="section">
           <div class="section-header">
-            <div class="section-title"><i class="fas fa-clock" style="color:#7c3aed"></i> <span id="upcoming-form-title">Agregar Próximo Ingreso</span></div>
+            <div class="section-title"><i class="fas fa-clock" style="color:#8061A8"></i> <span id="upcoming-form-title">Agregar Próximo Ingreso</span></div>
             <button class="btn btn-ghost btn-sm" onclick="clearUpcomingForm()"><i class="fas fa-broom"></i> Limpiar</button>
           </div>
           <div class="section-body">
@@ -1343,7 +1359,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
             </div>
 
             <div style="display:flex;gap:12px;margin-top:24px;">
-              <button class="btn btn-primary" style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:#7c3aed;" onclick="withLoading(this, saveUpcomingProduct)">
+              <button class="btn btn-primary" style="background:linear-gradient(135deg,#8061A8,#A987D5);border-color:#8061A8;" onclick="withLoading(this, saveUpcomingProduct)">
                 <i class="fas fa-floppy-disk"></i> <span id="upcoming-save-btn-text">Guardar Próximo Ingreso</span>
               </button>
               <button class="btn btn-ghost" onclick="clearUpcomingForm()">Cancelar</button>
@@ -1525,7 +1541,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
 
       <!-- ESTADO DEL NEGOCIO -->
       <div class="section" style="margin-bottom:20px;background:linear-gradient(135deg,var(--rose-soft),var(--lav-light));border:none;">
-        <div class="section-header" style="border-bottom:1.5px solid rgba(91,71,199,.18);">
+        <div class="section-header" style="border-bottom:1.5px solid rgba(185,95,112,.18);">
           <div class="section-title"><i class="fas fa-building-columns" style="color:var(--rose-dark)"></i> Estado de tu negocio</div>
           <span style="font-size:11px;color:var(--text2);font-weight:700;">Histórico — todo el tiempo</span>
         </div>
@@ -1625,7 +1641,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
             <div style="font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;">Monto para Invertir</div>
             <div style="font-size:11px;color:var(--muted);margin-top:2px;">Se calcula solo desde el fondo 📈 Invertir de Finanzas</div>
           </div>
-          <div style="font-family:'Baloo 2',cursive;font-size:30px;font-weight:800;color:#5B47C7;" id="inv-monto-finanzas">S/ 0.00</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:30px;font-weight:800;color:#9C4A5B;" id="inv-monto-finanzas">S/ 0.00</div>
         </div>
       </div>
 
@@ -2555,6 +2571,15 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
               <div class="form-group"><label>Email de contacto</label><input type="email" id="settings-email"></div>
             </div>
             <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line2);">
+              <div style="font-weight:700;margin-bottom:8px;">🏷️ Precios en la tienda</div>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="settings-ocultar-precios" style="width:20px;height:20px;" onchange="guardarOcultarPrecios(this)">
+                <span>Ocultar el precio de todos los productos</span>
+              </label>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;">Los clientes verán “Consultar” y pedirán el precio por WhatsApp. Se guarda al marcar la casilla.</div>
+            </div>
+
+            <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line2);">
               <div style="font-weight:700;margin-bottom:14px;">🔐 Credenciales de acceso</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
                 <div class="form-group"><label>Correo de acceso</label><input type="email" id="settings-user" disabled style="opacity:.65;"></div>
@@ -2592,7 +2617,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
                     <div class="color-dot selected" data-color="#c2617a" style="background:#c2617a" onclick="selectCatColor(this)"></div>
                     <div class="color-dot" data-color="#2e9c6b" style="background:#2e9c6b" onclick="selectCatColor(this)"></div>
                     <div class="color-dot" data-color="#2563eb" style="background:#2563eb" onclick="selectCatColor(this)"></div>
-                    <div class="color-dot" data-color="#7c3aed" style="background:#7c3aed" onclick="selectCatColor(this)"></div>
+                    <div class="color-dot" data-color="#7c3aed" style="background:#8061A8" onclick="selectCatColor(this)"></div>
                     <div class="color-dot" data-color="#d97706" style="background:#d97706" onclick="selectCatColor(this)"></div>
                     <div class="color-dot" data-color="#0891b2" style="background:#0891b2" onclick="selectCatColor(this)"></div>
                   </div>
@@ -2671,7 +2696,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
               <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;">⚡ Listones rápidos predefinidos — clic para usar</div>
               <div style="display:flex;flex-wrap:wrap;gap:10px;" id="quick-ribbons-row">
                 <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Más vendido" data-color="#e05050" data-icon="🔥" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#ffe2e2;color:#d42020;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #fbb;transition:.2s;">🔥 Más vendido</div>
-                <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Nuevo" data-color="#5B47C7" data-icon="✨" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#ece9fe;color:#5B47C7;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #d4c8ff;transition:.2s;">✨ Nuevo</div>
+                <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Nuevo" data-color="#5B47C7" data-icon="✨" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#FCE4E7;color:#9C4A5B;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #d4c8ff;transition:.2s;">✨ Nuevo</div>
                 <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Exclusivo" data-color="#c2617a" data-icon="🎀" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#fde8f0;color:#c2617a;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #f5c6d8;transition:.2s;">🎀 Exclusivo</div>
                 <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Oferta" data-color="#c97010" data-icon="💸" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#fef0c7;color:#c97010;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #fdd783;transition:.2s;">💸 Oferta</div>
                 <div class="ribbon-pro-chip" onclick="useQuickRibbon(this)" data-name="Últimas unidades" data-color="#d97706" data-icon="⚡" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:#ffedd5;color:#d97706;font-weight:700;font-size:13px;cursor:pointer;border:1.5px solid #fed7aa;transition:.2s;">⚡ Últimas unidades</div>
@@ -2706,7 +2731,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
                     <div class="rp-color-opt" data-color="#c97010" style="background:#c97010;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
                     <div class="rp-color-opt" data-color="#1f9e6e" style="background:#1f9e6e;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
                     <div class="rp-color-opt" data-color="#1d5fd4" style="background:#1d5fd4;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
-                    <div class="rp-color-opt" data-color="#5B47C7" style="background:#5B47C7;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
+                    <div class="rp-color-opt" data-color="#5B47C7" style="background:#9C4A5B;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
                     <div class="rp-color-opt" data-color="#64748b" style="background:#64748b;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
                     <div class="rp-color-opt" data-color="#1e293b" style="background:#1e293b;width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;"></div>
                   </div>
@@ -2911,7 +2936,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
           <!-- Card preview estilo highlight-card -->
           <div id="ni-preview-card" style="background:var(--card);border-radius:18px;border:1.5px solid var(--border);overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.07);">
             <!-- Cover image -->
-            <div id="ni-prev-cover" style="width:100%;height:180px;background:linear-gradient(135deg,#fde8f0,#ede8fb);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden;">
+            <div id="ni-prev-cover" style="width:100%;height:180px;background:linear-gradient(135deg,#fde8f0,#F0E8F8);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden;">
               <span id="ni-prev-cover-emoji">👗</span>
               <img id="ni-prev-cover-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;">
               <span style="position:absolute;top:10px;left:10px;background:linear-gradient(90deg,#f5a623,#e8539a);color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:99px;">✨ NUEVO INGRESO</span>
@@ -3677,6 +3702,7 @@ async function loadAllData() {
   const _badgeAlmacen = document.getElementById('badge-almacen'); if (_badgeAlmacen) _badgeAlmacen.textContent = almacenItems.length;
   categories = (categoriesRes.data || []).map(c => ({ name: c.name, emoji: c.emoji, color: c.color }));
   applyCatAssignments();
+  cargarOcultarPrecios();
   orders = (ordersRes.data || []).map(dzLimpiarPedido).map(o => {
     o.adelanto = parseFloat(o.adelanto) || 0;
     o.deuda = parseFloat(o.deuda) || 0;
@@ -3932,7 +3958,7 @@ function productCardHtml(p) {
       <div class="product-footer">
         <div class="product-price">S/ ${minPrice.toFixed(2)}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="icon-btn" style="background:#ede9fe;color:#7c3aed;" onclick="markAsNewArrival(${p.id})" title="Marcar como nuevo ingreso"><i class="fas fa-arrow-up-from-bracket"></i></button>
+          <button class="icon-btn" style="background:#ede9fe;color:#8061A8;" onclick="markAsNewArrival(${p.id})" title="Marcar como nuevo ingreso"><i class="fas fa-arrow-up-from-bracket"></i></button>
           <button class="icon-btn" style="background:var(--green-light);color:var(--green);" onclick="openManualSale(${p.id})" title="Registrar venta"><i class="fas fa-cash-register"></i></button>
           <button class="icon-btn" style="background:var(--orange-light);color:var(--orange);" onclick="openOfferModal(${p.id})" title="Poner en oferta"><i class="fas fa-tag"></i></button>
           <button class="icon-btn" style="background:var(--sky-light);color:var(--sky);" onclick="duplicateProduct(${p.id})" title="Duplicar"><i class="fas fa-copy"></i></button>
@@ -5558,7 +5584,7 @@ function upcomingCardHtml(u) {
   const totalStock = (u.sizes || []).reduce((a, s) => a + (s.stock || 0), 0);
   const statusBadge = isArrived
     ? `<div class="product-card-badge" style="background:#16a34a;color:#fff;">✅ Ya llegó</div>`
-    : `<div class="product-card-badge" style="background:#7c3aed;color:#fff;">⏳ Próximo</div>`;
+    : `<div class="product-card-badge" style="background:#8061A8;color:#fff;">⏳ Próximo</div>`;
   return `<div class="product-card">
     <div class="product-card-img">
       ${img
@@ -5569,7 +5595,7 @@ function upcomingCardHtml(u) {
     <div class="product-card-body">
       <div class="product-name">${u.name || '—'}</div>
       ${catsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${catsHtml}</div>` : ''}
-      <div style="font-size:10px;color:#7c3aed;margin-bottom:6px;font-weight:600;"><i class="fas fa-calendar" style="margin-right:4px;"></i>${dateStr}</div>
+      <div style="font-size:10px;color:#8061A8;margin-bottom:6px;font-weight:600;"><i class="fas fa-calendar" style="margin-right:4px;"></i>${dateStr}</div>
       <div class="product-metrics">
         <div class="metric-item"><div class="metric-label">Precio desde</div><div class="metric-val rose">S/${minPrice.toFixed(2)}</div></div>
         <div class="metric-item"><div class="metric-label">Costo total</div><div class="metric-val orange">S/${totalCost.toFixed(2)}</div></div>
@@ -6628,6 +6654,23 @@ async function _aplicarStockPendiente(o) {
   const { error: errPedido } = await supabaseClient.from('orders').update({ items: o.items }).eq('id', o.id);
   if (errPedido) { pendientes.forEach(it => it.stockPending = true); showAlert('No se descontó el stock. Vuelve a confirmar.', 'error'); return; }
   await _decrementStockForItems(pendientes);
+}
+
+async function cargarOcultarPrecios() {
+  const { data } = await supabaseClient.from('tienda_ajustes').select('valor').eq('clave', 'ocultar_precios').maybeSingle();
+  const casilla = document.getElementById('settings-ocultar-precios');
+  if (casilla) casilla.checked = !!(data && data.valor === true);
+}
+
+async function guardarOcultarPrecios(casilla) {
+  const { data, error } = await supabaseClient.from('tienda_ajustes')
+    .upsert({ clave: 'ocultar_precios', valor: casilla.checked }).select();
+  if (error || !data?.length) {
+    casilla.checked = !casilla.checked;
+    showAlert('No se guardó. Ejecuta sql/02_ocultar_precios.sql en Supabase.', 'error');
+    return;
+  }
+  showAlert(casilla.checked ? 'Precios ocultos en la tienda' : 'Precios visibles en la tienda');
 }
 
 async function _decrementStockForItems(items) {
@@ -9332,7 +9375,7 @@ function niRenderSizeChips() {
   if (!c) return;
   if (!niSizes.length) { c.innerHTML = '<span style="color:var(--muted);font-size:12px;">Sin tallas agregadas aún</span>'; return; }
   c.innerHTML = niSizes.map(s => `
-    <span style="display:inline-flex;align-items:center;gap:5px;background:var(--lav-light,#ede8fb);color:var(--lavender,#7c5cbf);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">
+    <span style="display:inline-flex;align-items:center;gap:5px;background:var(--lav-light,#F0E8F8);color:var(--lavender,#7c5cbf);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">
       ${s}
       <button onclick="niRemoveSize('${s}')" style="background:none;border:none;cursor:pointer;color:inherit;font-size:13px;line-height:1;padding:0;margin:0;">×</button>
     </span>`).join('');
@@ -9547,7 +9590,7 @@ function niUpdatePreview() {
   const tallasWrap = document.getElementById('ni-prev-tallas-wrap');
   if (tallasWrap) {
     tallasWrap.innerHTML = niSizes.length
-      ? niSizes.map(s => `<span style="background:var(--lav-light,#ede8fb);color:var(--lavender,#7c5cbf);padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;">${s}</span>`).join('')
+      ? niSizes.map(s => `<span style="background:var(--lav-light,#F0E8F8);color:var(--lavender,#7c5cbf);padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;">${s}</span>`).join('')
       : '';
   }
 
@@ -11154,7 +11197,7 @@ function renderInversionesSendPanel() {
           <div style="font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;">Disponible en Invertir</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;">Este monto se descontará de Invertir y pasará a Reinvertir</div>
         </div>
-        <div style="font-family:'Baloo 2',cursive;font-size:28px;font-weight:800;color:#5B47C7;" id="inv-send-disponible">S/ ${disponible.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        <div style="font-family:'Baloo 2',cursive;font-size:28px;font-weight:800;color:#9C4A5B;" id="inv-send-disponible">S/ ${disponible.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       </div>
     </div>
 

@@ -266,6 +266,7 @@ h1.dz-title{font-family:'Baloo 2',cursive;font-size:26px;margin:0 0 10px;color:v
 .dz-footer{text-align:center;padding:24px;font-size:12px;color:var(--text-soft);}
 @media(max-width:760px){.dz-product{grid-template-columns:1fr;padding:18px;gap:20px;}}
 </style>
+<script src="/dzoe-comun.js"></script>
 </head>
 <body>
 

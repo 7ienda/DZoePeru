@@ -80,4 +80,65 @@ function dzLimpiarPedido(pedido) {
   return o;
 }
 
+// ── Ocultar precios (se activa desde Panel > Configuración) ──
+const DZ_REST = 'https://uxwmodnadidlsfwtshcq.supabase.co/rest/v1/tienda_ajustes?clave=eq.ocultar_precios&select=valor';
+const DZ_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4d21vZG5hZGlkbHNmd3RzaGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNzY0MjAsImV4cCI6MjA5NTY1MjQyMH0.V3tNuv2iT9J2WbZbs7bzxf9j9RwF2r-Li4KO_1qQWRo';
+const DZ_PRECIO = /S\/\.?\s*\d[\d.,]*|[−-]\d{1,2}%/g;
+
+function dzSinPrecio(texto) { return texto.replace(DZ_PRECIO, 'Consultar'); }
+
+function dzActivarSinPrecios() {
+  window.DZ_SIN_PRECIOS = true;
+  const css = document.createElement('style');
+  css.textContent = '.bc-price-old,.dz-price-old,.digi-price-before,.digi-discount-tag,.sum-line,.sum-total,.sum-total-val,.cart-summary-row,.cart-total-row{display:none!important}';
+  document.head.appendChild(css);
+  const limpiar = nodo => {
+    if (nodo.nodeType === 3) {
+      if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(nodo.parentNode && nodo.parentNode.nodeName)) return;
+      const nuevo = dzSinPrecio(nodo.nodeValue);
+      if (nuevo !== nodo.nodeValue) nodo.nodeValue = nuevo;
+    } else if (nodo.nodeType === 1) nodo.childNodes.forEach(limpiar);
+  };
+  const iniciar = () => {
+    limpiar(document.body);
+    new MutationObserver(cambios => cambios.forEach(c => {
+      if (c.type === 'characterData') limpiar(c.target); else c.addedNodes.forEach(limpiar);
+    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+  // Los mensajes de WhatsApp tampoco deben llevar precios
+  const sinPrecioUrl = u => {
+    try {
+      const url = new URL(u, location.href);
+      if (!/wa\.me|whatsapp\.com/.test(url.host)) return u;
+      const t = url.searchParams.get('text');
+      if (t) url.searchParams.set('text', dzSinPrecio(t));
+      return url.href;
+    } catch (e) { return u; }
+  };
+  const abrir = window.open;
+  window.open = (u, ...resto) => abrir.call(window, sinPrecioUrl(u), ...resto);
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (a) a.href = sinPrecioUrl(a.href);
+  }, true);
+}
+
+if (typeof window !== 'undefined' && !/mi-cuenta|admin|blog/.test(location.pathname)) {
+  let guardado = false;
+  try { guardado = localStorage.getItem('dz_ocultar_precios') === '1'; } catch (e) {}
+  if (guardado) dzActivarSinPrecios();
+  window.dzPreciosListo = fetch(DZ_REST, { headers: { apikey: DZ_KEY, Authorization: 'Bearer ' + DZ_KEY }, cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(filas => {
+      if (!filas) return guardado;   // sin tabla o sin conexión: se mantiene lo último conocido
+      const ocultar = !!(filas[0] && filas[0].valor === true);
+      try { localStorage.setItem('dz_ocultar_precios', ocultar ? '1' : '0'); } catch (e) {}
+      if (ocultar && !window.DZ_SIN_PRECIOS) dzActivarSinPrecios();
+      if (!ocultar && guardado) location.reload();
+      return ocultar;
+    })
+    .catch(() => guardado);
+}
+
 if (typeof module !== 'undefined') module.exports = { dzPrecio, dzNormalizar, dzIndiceTalla, dzRevisarCarrito, dzLimpiar, dzLimpiarPedido };

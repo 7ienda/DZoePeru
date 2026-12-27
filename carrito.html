@@ -1479,6 +1479,7 @@ function buildWhatsAppMessage(orderId) {
 }
 
 async function confirmOrder() {
+  if (window.DZ_SIN_PRECIOS) return;
   if (!validateForm()) { 
     showToast('⚠️ Completa los campos obligatorios correctamente'); 
     return; 
@@ -1693,6 +1694,14 @@ function init() {
 }
 
 init();
+
+window.dzPreciosListo && window.dzPreciosListo.then(ocultos => {
+  if (!ocultos) return;
+  const btn = document.getElementById('confirm-btn');
+  btn.innerHTML = '<i class="fab fa-whatsapp"></i> Consultar precio por WhatsApp';
+  btn.onclick = () => window.open('https://wa.me/51956063145?text=' + encodeURIComponent(
+    'Hola, quiero consultar el precio de:\n' + cart.map(i => '• ' + i.name + (i.size ? ' (Talla ' + i.size + ')' : '') + ' × ' + i.qty).join('\n')), '_blank');
+});
 </script>
 </body>
 </html>
