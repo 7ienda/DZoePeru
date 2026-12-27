@@ -359,6 +359,9 @@ textarea{resize:vertical;min-height:80px;}
         </div>
 
         <div class="field-error" id="err-method" style="display:block"></div>
+        <label style="display:block;margin:12px 0;font-weight:700;font-size:13px;">Adjunta tu comprobante (JPG, PNG, WEBP o PDF, máximo 5 MB)
+          <input type="file" id="f-proof" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:block;margin-top:8px;max-width:100%;">
+        </label>
 
         <!-- YAPE DETAIL -->
         <div class="pay-detail" id="detail-yape">
@@ -1478,6 +1481,18 @@ function buildWhatsAppMessage(orderId) {
   return encodeURIComponent(message);
 }
 
+// Sube el comprobante al almacén privado; devuelve su ruta o '' si no se pudo
+async function subirComprobante(orderId) {
+  const archivo = document.getElementById('f-proof').files[0];
+  if (!archivo) return '';
+  const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[archivo.type];
+  if (!ext || archivo.size > 5 * 1024 * 1024) { showToast('Comprobante no válido: envíalo por WhatsApp'); return ''; }
+  const ruta = orderId + '/' + crypto.randomUUID() + '.' + ext;
+  const { error } = await supabaseClient.storage.from('comprobantes').upload(ruta, archivo, { contentType: archivo.type });
+  if (error) { showToast('No se subió el comprobante: envíalo por WhatsApp'); return ''; }
+  return ruta;
+}
+
 async function confirmOrder() {
   if (window.DZ_SIN_PRECIOS) return;
   if (!validateForm()) { 
@@ -1508,6 +1523,8 @@ async function confirmOrder() {
     
     const orderId = Date.now();
     
+    const comprobante = await subirComprobante(orderId);
+
     const orderData = {
       id: orderId,
       user_id: checkoutUser ? checkoutUser.id : null,
@@ -1532,7 +1549,7 @@ async function confirmOrder() {
       })),
       total: subtotal,
       status: 'pending',
-      note: note,
+      note: [note, comprobante && 'comprobante:' + comprobante].filter(Boolean).join(' | '),
       created_at: new Date().toISOString()
     };;
     

@@ -2577,6 +2577,7 @@ body.dark-mode .seo-preview-title { color: #8ab4f8; }
                 <span>Ocultar el precio de todos los productos</span>
               </label>
               <div style="font-size:12px;color:var(--muted);margin-top:6px;">Los clientes verán “Consultar” y pedirán el precio por WhatsApp. Se guarda al marcar la casilla.</div>
+              <div id="estado-precios" style="font-weight:700;margin-top:8px;"></div>
             </div>
 
             <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line2);">
@@ -4045,6 +4046,7 @@ function salesRowHtml(o) {
     <td><span class="sale-total">S/ ${parseFloat(o.total||0).toFixed(2)}</span></td>
     <td><span class="sale-method-badge ${methodBadge}">${methodLabel}</span></td>
     <td>
+      ${/comprobante:\d+\//.test(o.note||'') ? `<button type="button" class="btn btn-secondary" onclick="verComprobante(${o.id})">Ver comprobante</button>` : ''}
       <select class="status-select" onchange="updateOrderStatus(${o.id}, this.value)">
         <option value="pending" ${(!o.status||o.status==='pending')?'selected':''}>⏳ Pendiente</option>
         <option value="confirmed" ${o.status==='confirmed'?'selected':''}>✅ Confirmado</option>
@@ -6656,21 +6658,40 @@ async function _aplicarStockPendiente(o) {
   await _decrementStockForItems(pendientes);
 }
 
+function estadoPrecios(texto) {
+  const el = document.getElementById('estado-precios');
+  if (el) el.textContent = texto;
+}
+
+// Lee el ajuste igual que un visitante de la tienda
+async function verComprobante(id) {
+  const ruta = (orders.find(o => o.id === id)?.note || '').match(/comprobante:(\d+\/[\w-]+\.(jpg|png|webp|pdf))/)?.[1];
+  if (!ruta) return;
+  const ventana = window.open('', '_blank');
+  const { data, error } = await supabaseClient.storage.from('comprobantes').createSignedUrl(ruta, 120);
+  if (error) { ventana?.close(); showAlert('No se pudo abrir: ' + error.message, 'error'); return; }
+  if (ventana) ventana.location = data.signedUrl;
+}
+
 async function cargarOcultarPrecios() {
-  const { data } = await supabaseClient.from('tienda_ajustes').select('valor').eq('clave', 'ocultar_precios').maybeSingle();
   const casilla = document.getElementById('settings-ocultar-precios');
-  if (casilla) casilla.checked = !!(data && data.valor === true);
+  if (!casilla) return;
+  try {
+    const r = await fetch(DZ_REST, { headers: { apikey: DZ_KEY, Authorization: 'Bearer ' + DZ_KEY }, cache: 'no-store' });
+    const filas = r.ok ? await r.json() : null;
+    if (!filas?.length) { estadoPrecios('⚠️ El ajuste no existe en Supabase: ejecuta sql/02_ocultar_precios.sql'); return; }
+    casilla.checked = filas[0].valor === true;
+    estadoPrecios(casilla.checked ? 'Estado en la tienda: precios OCULTOS' : 'Estado en la tienda: precios VISIBLES');
+  } catch (e) { estadoPrecios('⚠️ No se pudo comprobar el estado'); }
 }
 
 async function guardarOcultarPrecios(casilla) {
   const { data, error } = await supabaseClient.from('tienda_ajustes')
     .upsert({ clave: 'ocultar_precios', valor: casilla.checked }).select();
   if (error || !data?.length) {
-    casilla.checked = !casilla.checked;
-    showAlert('No se guardó. Ejecuta sql/02_ocultar_precios.sql en Supabase.', 'error');
-    return;
+    showAlert('No se guardó: ' + (error?.message || 'sin permiso de administrador'), 'error');
   }
-  showAlert(casilla.checked ? 'Precios ocultos en la tienda' : 'Precios visibles en la tienda');
+  await cargarOcultarPrecios();
 }
 
 async function _decrementStockForItems(items) {
