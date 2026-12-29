@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inventario — D’Zoe Perú</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#FFF9F1;color:#352B3F}
+main{max-width:720px;margin:auto;padding:14px}h1{font-size:20px;margin:4px 0}
+input,select,button{font:inherit;padding:11px;border-radius:12px;border:1px solid #EBDDE2;background:#fff;color:#352B3F}
+button{background:#A84F61;color:#fff;border:0;cursor:pointer}input,select{width:100%;margin:4px 0}
+.fila{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.card{background:#fff;border:1px solid #EBDDE2;border-radius:14px;padding:10px;margin-top:10px;display:flex;gap:10px}
+.card img{width:74px;height:96px;object-fit:cover;border-radius:10px}.info{flex:1;min-width:0}
+.t{display:inline-block;border:1px solid #EBDDE2;border-radius:10px;padding:5px 8px;margin:4px 4px 0 0;font-size:13px}
+.poco{background:#FDF1DE}.cero{background:#FCE4E7;color:#9C3548}.priv{display:none;font-size:12px;color:#6F6275}
+.costos .priv{display:block}small{color:#6F6275}a{color:#A84F61}[hidden]{display:none!important}
+</style></head><body><main>
+<section id="login"><h1>Inventario D’Zoe</h1><p><small>Solo para administradores.</small></p>
+<input id="correo" type="email" placeholder="Correo" autocomplete="username">
+<input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password">
+<button id="entrar">Entrar</button><p id="error"></p></section>
+<section id="panel" hidden>
+<div class="fila"><h1>Inventario</h1><button id="recargar">Actualizar</button></div>
+<small id="hora"></small><p id="resumen"></p>
+<input id="buscar" type="search" placeholder="Buscar producto o talla">
+<select id="filtro"><option value="">Todos</option><option value="stock">Con stock</option><option value="poco">Última unidad</option><option value="cero">Agotados</option></select>
+<div class="fila"><label><input type="checkbox" id="costos" style="width:auto"> Ver costos y proveedores</label><button id="salir">Salir</button></div>
+<div id="lista"></div></section></main>
+<script>
+const sb = supabase.createClient('https://uxwmodnadidlsfwtshcq.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4d21vZG5hZGlkbHNmd3RzaGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNzY0MjAsImV4cCI6MjA5NTY1MjQyMH0.V3tNuv2iT9J2WbZbs7bzxf9j9RwF2r-Li4KO_1qQWRo');
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let productos = [], reloj;
+
+function pintar() {
+  const q = $('buscar').value.trim().toLowerCase(), f = $('filtro').value;
+  let unidades = 0, venta = 0, costo = 0;
+  productos.forEach(p => p.sizes.forEach(s => {
+    const n = Number(s.stock) || 0;
+    unidades += n; venta += n * (Number(s.price) || 0); costo += n * (Number(s.cost) || 0);
+  }));
+  const vistos = productos.filter(p => {
+    const stock = p.sizes.reduce((a, s) => a + (Number(s.stock) || 0), 0);
+    if (f === 'stock' && !stock) return false;
+    if (f === 'cero' && stock) return false;
+    if (f === 'poco' && !p.sizes.some(s => Number(s.stock) === 1)) return false;
+    return (p.name + ' ' + p.sizes.map(s => s.size).join(' ')).toLowerCase().includes(q);
+  });
+  $('resumen').innerHTML = `<b>${unidades}</b> unidades · venta S/ ${venta.toFixed(2)} · ${vistos.length} productos` +
+    ($('costos').checked ? ` · costo S/ ${costo.toFixed(2)}` : '');
+  $('lista').innerHTML = vistos.map(p => `<div class="card">
+    <img loading="lazy" alt="" src="${esc(p.images?.[0] || p.image)}">
+    <div class="info"><b>${esc(p.name)}</b><br>${p.sizes.map(s => {
+      const n = Number(s.stock) || 0, link = /^https?:\/\//i.test(s.url || '') ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">ver</a>` : '';
+      return `<span class="t ${n === 0 ? 'cero' : n === 1 ? 'poco' : ''}">${esc(s.size)}: <b>${n}</b> · S/ ${Number(s.price) || 0}
+        <span class="priv">Costo S/ ${Number(s.cost) || 0} ${esc(s.proveedor)}${link}</span></span>`;
+    }).join('')}</div></div>`).join('') || '<p>No hay productos con ese filtro.</p>';
+}
+
+async function cargar() {
+  const [a, b] = await Promise.all([
+    sb.from('products').select('id,name,images,image,sizes').order('name'),
+    sb.from('producto_privado').select('id,tallas').eq('tabla', 'products')
+  ]);
+  if (a.error || b.error) { $('hora').textContent = '⚠️ Sin actualizar: ' + (a.error || b.error).message; return; }
+  const privado = new Map(b.data.map(d => [String(d.id), d.tallas || []]));
+  productos = a.data.map(p => {
+    const t = privado.get(String(p.id)) || [];
+    p.sizes = (p.sizes || []).map((s, i) => ({ ...(t[i]?.size === s.size ? t[i] : t.find(x => x.size === s.size)), ...s }));
+    return p;
+  });
+  $('hora').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-PE');
+  pintar();
+}
+
+async function abrir() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data: admin } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+  if (!admin) { $('error').textContent = 'Esta cuenta no es administradora.'; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  await cargar();
+  clearInterval(reloj);
+  reloj = setInterval(() => { if (!document.hidden) cargar(); }, 60000);
+}
+
+$('entrar').onclick = async () => {
+  $('error').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
+  if (error) $('error').textContent = 'Correo o contraseña incorrectos.'; else abrir();
+};
+$('clave').onkeydown = e => { if (e.key === 'Enter') $('entrar').click(); };
+$('recargar').onclick = cargar;
+$('salir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('buscar').oninput = $('filtro').onchange = pintar;
+$('costos').onchange = () => { $('lista').classList.toggle('costos', $('costos').checked); pintar(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('panel').hidden) cargar(); });
+abrir();
+</script></body></html>
