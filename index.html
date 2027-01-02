@@ -7630,7 +7630,7 @@ body.dark-mode .anl-name { color: #F5F5F5; }
 </style>
 
 	<meta name="p:domain_verify" content="ea6b3261cf461b976ad79a3c1aae0ff5"/>
-<script src="/dzoe-comun.js?v=4"></script>
+<script src="/dzoe-comun.js?v=5"></script>
 <style>
 /* Tallas: texto siempre legible al pasar el cursor y al seleccionar */
 .size-btn:hover:not(:disabled),.size-option:hover:not(.out-stock),.pp-size-btn:hover:not(:disabled){background:#FCE4E7!important;border-color:#B95F70!important;}
@@ -9992,6 +9992,7 @@ async function loadProductsFromSupabase() {
       .order('stock_updated_at', { ascending: false, nullsFirst: false });
     let { data, error } = await consultar(',offer_price,offer_label,ribbon');
     if (error) ({ data, error } = await consultar(''));   // si falta una columna, la tienda sigue cargando
+    await window.dzPreciosListo;   // saber si los precios están ocultos antes de dibujar las tallas
     if (error) { console.error('❌ Error Supabase:', error.message); return cached || []; }
     console.log('✅ Productos:', data?.length);
     if (data && data.length > 0) setCachedData(CACHE_KEY, data);
@@ -13118,7 +13119,7 @@ function renderProductCard(product, cardIndex = 0) {
 
   // Tallas con edad + estado de stock
   const sizesHtml = sizes.map((sz, idx) => {
-    const hasPrice = sz.price && Number(sz.price) > 0;
+    const hasPrice = window.DZ_SIN_PRECIOS || (sz.price && Number(sz.price) > 0);
     let cls = 'size-option';
     if (sz.stock <= 0 || !hasPrice) cls += ' out-stock';
     else if (sz.stock < 5) cls += ' low-stock';
@@ -13135,7 +13136,7 @@ function renderProductCard(product, cardIndex = 0) {
     </button>`;
   }).join('');
 
-  const pricedSizes = sizes.filter(s => s.stock > 0 && s.price && Number(s.price) > 0);
+  const pricedSizes = sizes.filter(s => s.stock > 0 && (window.DZ_SIN_PRECIOS || Number(s.price) > 0));
   const minP = pricedSizes.length ? Math.min(...pricedSizes.map(s=>Number(s.price))) : 0;
   const offerPrice = product.offer_price ? parseFloat(product.offer_price) : null;
   const hasOffer = offerPrice && offerPrice > 0 && offerPrice < minP;
@@ -13307,7 +13308,7 @@ function buildPpPriceBlockHtml(info) {
 function selectSize(productId, idx) {
   const product = products.find(p => String(p.id) === String(productId));
   const sz = product?.sizes?.[idx];
-  if (!sz || sz.stock <= 0 || !(sz.price && Number(sz.price) > 0)) return;
+  if (!sz || sz.stock <= 0 || !(window.DZ_SIN_PRECIOS || Number(sz.price) > 0)) return;
   selectedSizes[productId] = idx;
   document.querySelectorAll(`.product-card[data-product-id="${productId}"] .size-option`).forEach((btn, i) => {
     btn.classList.toggle('selected', i === idx);
@@ -13346,7 +13347,7 @@ function addToCart(product, sizeIndex) {
   const sizes = product.sizes || [];
   const si = sizeIndex !== undefined ? sizeIndex : (selectedSizes[product.id] || 0);
   const size = sizes[si];
-  if (!size || size.stock <= 0 || !(size.price && Number(size.price) > 0)) { showNotif('⚠️ Selecciona una talla disponible'); return; }
+  if (!size || size.stock <= 0 || !(window.DZ_SIN_PRECIOS || Number(size.price) > 0)) { showNotif('⚠️ Selecciona una talla disponible'); return; }
   const exist = cart.find(i => String(i.pid ?? '') === String(product.id) && i.size === size.size && (i.sizeIndex ?? si) === si);
   if (exist && (exist.qty || 1) >= size.stock) { showNotif('⚠️ Ya tienes todas las unidades disponibles'); return; }
   if (exist) { exist.qty = (exist.qty || 1) + 1; }
@@ -13916,7 +13917,7 @@ function openProductPage(productId) {
   const waMsg = encodeURIComponent(`Hola D'Zoe Perú 🌸 me interesa el producto: *${product.name}*. ¿Tienen disponibilidad?`);
 
   // Seleccionar primera talla con stock y precio
-  const firstAvail = sizes.findIndex(s => s.stock > 0 && s.price && Number(s.price) > 0);
+  const firstAvail = sizes.findIndex(s => s.stock > 0 && (window.DZ_SIN_PRECIOS || Number(s.price) > 0));
   ppSelectedSize[productId] = firstAvail >= 0 ? firstAvail : 0;
   window._ppCurrentImgIdx = 0;
 
@@ -13933,7 +13934,7 @@ function openProductPage(productId) {
 
   // Tallas
   const sizesHtml = sizes.map((sz, idx) => {
-    const hasPrice = sz.price && Number(sz.price) > 0;
+    const hasPrice = window.DZ_SIN_PRECIOS || (sz.price && Number(sz.price) > 0);
     const avail = sz.stock > 0 && hasPrice;
     const isLow = avail && sz.stock < 5;
     const isSel = ppSelectedSize[productId] === idx;

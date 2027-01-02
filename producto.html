@@ -279,7 +279,7 @@ body.dark-mode .cart-item{border-color:#3a3050;}
   .scroll-top-btn{bottom:20px;left:16px;}
 }
 </style>
-<script src="/dzoe-comun.js?v=4"></script>
+<script src="/dzoe-comun.js?v=5"></script>
 <style>
 /* Tallas: texto siempre legible al pasar el cursor y al seleccionar */
 .size-btn:hover:not(:disabled),.size-option:hover:not(.out-stock),.pp-size-btn:hover:not(:disabled){background:#FCE4E7!important;border-color:#B95F70!important;}
@@ -691,7 +691,7 @@ function addToCartFromPage(){
   const sizes=currentProduct.sizes||[];
   const sz=sizes[selectedSizeIdx]||{};
   const price=dzPrecio(currentProduct,sz);
-  if(!(sz.stock>0)||!(price>0)){ showNotif('⚠️ Elige una talla disponible'); return; }
+  if(!(sz.stock>0)||!(price>0||window.DZ_SIN_PRECIOS)){ showNotif('⚠️ Elige una talla disponible'); return; }
   const cart=loadCart();
   const existing=cart.find(i=>String(i.pid)===String(currentProduct.id)&&i.size===(sz.size||'')&&(i.sizeIndex??selectedSizeIdx)===selectedSizeIdx);
   if(existing&&existing.qty>=sz.stock){ showNotif('⚠️ Ya tienes todas las unidades disponibles'); return; }

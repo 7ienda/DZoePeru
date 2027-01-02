@@ -43,7 +43,7 @@ function dzRevisarCarrito(carrito, productos) {
     const libre = (Number(talla.stock) || 0) - (usado[clave] || 0);
     const precio = dzPrecio(p, talla);
     if (libre <= 0) { item.problema = 'Talla agotada'; return item; }
-    if (precio <= 0) { item.problema = 'Precio no disponible, consúltanos'; return item; }
+    if (precio <= 0 && !(typeof window !== 'undefined' && window.DZ_SIN_PRECIOS)) { item.problema = 'Precio no disponible, consúltanos'; return item; }
     if (item.qty > libre) { item.qty = libre; cambios = true; }
     if (item.price !== precio) { item.price = precio; cambios = true; }
     usado[clave] = (usado[clave] || 0) + item.qty;
